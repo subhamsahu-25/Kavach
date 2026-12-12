@@ -569,8 +569,8 @@ export function CallConsole({
                 Before you put the call on speaker, open Kavach.
               </h1>
               <p className="mt-5 max-w-lg text-[18px] leading-7 text-carbon">
-                “One call. Every <span className="text-red">red</span> <span className="text-red">flag</span> exposed.
-                One step ahead.”
+                One call. Every <span className="text-red">red</span> <span className="text-red">flag</span> exposed.
+                One step ahead.
               </p>
 
               <div className="mt-8">
