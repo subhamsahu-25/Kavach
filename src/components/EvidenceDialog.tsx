@@ -193,7 +193,7 @@ export function EvidenceDialog({
               value={callerNumber}
               onChange={(event) => onCallerNumber(event.target.value)}
               inputMode="tel"
-              placeholder="+91 00000 00000"
+              placeholder="+91 99999 99999"
               className="mono mt-1.5 w-full border-b border-dotted border-ink/50 bg-transparent py-2 text-sm placeholder:text-carbon/70 focus:border-solid focus:border-red focus-visible:outline-red"
             />
           </div>

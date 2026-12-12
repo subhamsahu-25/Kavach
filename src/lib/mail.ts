@@ -104,7 +104,16 @@ export async function sendAlertSms(to: string, details: AlertDetails): Promise<v
     }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error(`Brevo SMS responded ${response.status}`);
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    let detail = body.slice(0, 300);
+    try {
+      const parsed = JSON.parse(body) as { message?: unknown; error?: unknown };
+      if (typeof parsed.message === "string") detail = parsed.message;
+      else if (typeof parsed.error === "string") detail = parsed.error;
+    } catch {}
+    throw new Error(`Brevo SMS ${response.status}: ${detail || "no detail"}`);
+  }
 }
 
 function escapeHtml(value: string): string {

@@ -6,7 +6,6 @@ import { DEMO_CALLER_NUMBER, DEMO_DELAY_MS, DEMO_LINES } from "@/lib/demo";
 import { downloadFile } from "@/lib/download";
 import { buildEvidence, complaintText, TranscriptLine } from "@/lib/evidence";
 import { formatClock, sessionRef } from "@/lib/format";
-import { normalizeNumber, reportsLabel } from "@/lib/numbers";
 import { finalRiskScore, riskLevel, scoreRisk } from "@/lib/risk";
 import type { Review } from "@/lib/review";
 import { clearSessions, deleteSession, loadSessions, saveSession, StoredSession } from "@/lib/storage";
@@ -63,8 +62,6 @@ export function CallConsole({
   const [review, setReview] = useState<Review | null>(null);
   const [reviewState, setReviewState] = useState<"idle" | "loading" | "done" | "failed">("idle");
   const [liveLine, setLiveLine] = useState<{ key: string; text: string } | null>(null);
-  const [demoReports, setDemoReports] = useState<number | null>(null);
-  const [demoOffline, setDemoOffline] = useState(false);
   const reviewRunRef = useRef(0);
   const coachRequestRef = useRef(0);
   const linesRef = useRef<TranscriptLine[]>([]);
@@ -357,25 +354,6 @@ export function CallConsole({
   }, [userEmail]);
 
   useEffect(() => {
-    const number = normalizeNumber(DEMO_CALLER_NUMBER);
-    if (!number) return;
-    let cancelled = false;
-    fetch(`/api/numbers/check?number=${number}`)
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { reports?: unknown } | null) => {
-        if (cancelled) return;
-        if (data && typeof data.reports === "number") setDemoReports(data.reports);
-        else setDemoOffline(true);
-      })
-      .catch(() => {
-        if (!cancelled) setDemoOffline(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
     if (!reveal) return;
     const line = lines.find((item) => item.id === reveal.id);
     if (!line || phase !== "active") {
@@ -637,23 +615,6 @@ export function CallConsole({
                   <PlayIcon />
                   Play sample call
                 </button>
-              </div>
-
-              <div className="mt-5 flex max-w-xl flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-dotted border-line-strong pt-3">
-                <span className="mono text-[11px] uppercase tracking-[0.08em] text-carbon">
-                  {language === "hi" ? `सैंपल कॉलर · ${DEMO_CALLER_NUMBER}` : `Sample caller · ${DEMO_CALLER_NUMBER}`}
-                </span>
-                {demoReports !== null ? (
-                  <span
-                    className={`mono text-[11px] ${demoReports > 0 ? "font-semibold text-red" : "text-carbon"}`}
-                  >
-                    {reportsLabel(demoReports, language)}
-                  </span>
-                ) : demoOffline ? (
-                  <span className="text-[12px] text-carbon">
-                    {language === "hi" ? "नंबर सूची ऑफ़लाइन" : "Number list offline"}
-                  </span>
-                ) : null}
               </div>
 
               {!gnaniEnabled ? (

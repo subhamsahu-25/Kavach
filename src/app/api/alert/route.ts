@@ -50,7 +50,8 @@ export async function POST(request: Request) {
     if (!mailConfigured()) return Response.json({ error: "mail_not_configured" }, { status: 503 });
     await sendAlertEmail(to, details);
     return Response.json({ ok: true, channel });
-  } catch {
-    return Response.json({ error: "send_failed" }, { status: 502 });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message.slice(0, 300) : "";
+    return Response.json({ error: "send_failed", detail }, { status: 502 });
   }
 }

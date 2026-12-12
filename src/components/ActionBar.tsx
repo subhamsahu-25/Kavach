@@ -52,7 +52,7 @@ export function ActionBar({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ channel, to: value, callerNumber, score, level, summary, advice }),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string; detail?: string };
       if (!response.ok) {
         setAlertState("failed");
         setAlertNote(
@@ -64,9 +64,11 @@ export function ActionBar({
               ? language === "hi"
                 ? "बहुत बार भेजा गया। कुछ मिनट बाद आज़माएं।"
                 : "Too many alerts. Try again in a few minutes."
-              : language === "hi"
-                ? "अलर्ट नहीं भेजा जा सका।"
-                : "Could not send the alert.",
+              : data.detail
+                ? `${language === "hi" ? "अलर्ट नहीं भेजा जा सका: " : "Could not send the alert: "}${data.detail}`
+                : language === "hi"
+                  ? "अलर्ट नहीं भेजा जा सका।"
+                  : "Could not send the alert.",
         );
         return;
       }
@@ -204,20 +206,20 @@ export function ActionBar({
         </div>
       ) : null}
 
-      {!normalizeNumber(callerNumber) ? (
-        <label className="mt-3 block text-[13px] leading-5 text-carbon">
-          {language === "hi" ? "कॉलर नंबर" : "Caller number"}
-          <input
-            type="tel"
-            value={callerNumber}
-            onChange={(event) => onCallerNumber(event.target.value)}
-            placeholder="+91…"
-            className="mt-1 block w-full border border-line-strong bg-slip px-2 py-1.5 text-[14px]"
-          />
-        </label>
-      ) : (
-        <p className="mono mt-2 text-[12px] text-carbon">{prettyNumber(normalizeNumber(callerNumber) ?? "")}</p>
-      )}
+      <label className="mt-3 block text-[13px] leading-5 text-carbon">
+        {language === "hi" ? "कॉलर नंबर" : "Caller number"}
+        <input
+          type="tel"
+          inputMode="tel"
+          value={callerNumber}
+          onChange={(event) => onCallerNumber(event.target.value)}
+          placeholder="+91 99999 99999"
+          className="mono mt-1 block w-full border border-line-strong bg-slip px-2 py-1.5 text-[14px]"
+        />
+      </label>
+      {normalizeNumber(callerNumber) ? (
+        <p className="mono mt-1 text-[12px] text-carbon">{prettyNumber(normalizeNumber(callerNumber) ?? "")}</p>
+      ) : null}
 
       {reportNote ? (
         <p className={`mt-1 text-[13px] leading-5 ${reportState === "sent" ? "text-safe" : "text-red"}`}>
