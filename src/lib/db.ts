@@ -31,6 +31,7 @@ async function ensureIndexes(db: Db): Promise<void> {
     db.collection("users").createIndex({ email: 1 }, { unique: true }),
     db.collection("sessions").createIndex({ jti: 1 }, { unique: true }),
     db.collection("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    db.collection("reported_numbers").createIndex({ number: 1 }, { unique: true }),
   ]);
 }
 

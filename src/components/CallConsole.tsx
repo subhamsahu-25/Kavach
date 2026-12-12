@@ -2,16 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildCoach, Lang } from "@/lib/coach";
-import { DEMO_DELAY_MS, DEMO_LINES } from "@/lib/demo";
+import { DEMO_CALLER_NUMBER, DEMO_DELAY_MS, DEMO_LINES } from "@/lib/demo";
 import { downloadFile } from "@/lib/download";
 import { buildEvidence, complaintText, TranscriptLine } from "@/lib/evidence";
 import { formatClock, sessionRef } from "@/lib/format";
+import { normalizeNumber, reportsLabel } from "@/lib/numbers";
 import { finalRiskScore, riskLevel, scoreRisk } from "@/lib/risk";
 import type { Review } from "@/lib/review";
 import { clearSessions, deleteSession, loadSessions, saveSession, StoredSession } from "@/lib/storage";
 import { detectTactics, uniqueTactics } from "@/lib/tactics";
 import { useGnaniSpeech } from "@/lib/useGnaniSpeech";
 import { useLiveSpeech } from "@/lib/useSpeech";
+import { ActionBar } from "./ActionBar";
 import { Barcode } from "./Barcode";
 import { CallHistory } from "./CallHistory";
 import { CoachPanel } from "./CoachPanel";
@@ -61,6 +63,8 @@ export function CallConsole({
   const [review, setReview] = useState<Review | null>(null);
   const [reviewState, setReviewState] = useState<"idle" | "loading" | "done" | "failed">("idle");
   const [liveLine, setLiveLine] = useState<{ key: string; text: string } | null>(null);
+  const [demoReports, setDemoReports] = useState<number | null>(null);
+  const [demoOffline, setDemoOffline] = useState(false);
   const reviewRunRef = useRef(0);
   const coachRequestRef = useRef(0);
   const linesRef = useRef<TranscriptLine[]>([]);
@@ -147,6 +151,7 @@ export function CallConsole({
     lang: language,
     onFinal: addLine,
     onError: setError,
+    onInterim: setInterim,
     onLevel: (rms) => {
       micLevelRef.current = rms;
     },
@@ -269,6 +274,7 @@ export function CallConsole({
 
   const startDemo = useCallback(() => {
     begin("replay");
+    setCallerNumber(DEMO_CALLER_NUMBER);
     const script = DEMO_LINES[language];
     let index = 0;
 
@@ -349,6 +355,25 @@ export function CallConsole({
   useEffect(() => {
     setSessions(loadSessions(userEmail));
   }, [userEmail]);
+
+  useEffect(() => {
+    const number = normalizeNumber(DEMO_CALLER_NUMBER);
+    if (!number) return;
+    let cancelled = false;
+    fetch(`/api/numbers/check?number=${number}`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { reports?: unknown } | null) => {
+        if (cancelled) return;
+        if (data && typeof data.reports === "number") setDemoReports(data.reports);
+        else setDemoOffline(true);
+      })
+      .catch(() => {
+        if (!cancelled) setDemoOffline(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!reveal) return;
@@ -614,6 +639,23 @@ export function CallConsole({
                 </button>
               </div>
 
+              <div className="mt-5 flex max-w-xl flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-dotted border-line-strong pt-3">
+                <span className="mono text-[11px] uppercase tracking-[0.08em] text-carbon">
+                  {language === "hi" ? `सैंपल कॉलर · ${DEMO_CALLER_NUMBER}` : `Sample caller · ${DEMO_CALLER_NUMBER}`}
+                </span>
+                {demoReports !== null ? (
+                  <span
+                    className={`mono text-[11px] ${demoReports > 0 ? "font-semibold text-red" : "text-carbon"}`}
+                  >
+                    {reportsLabel(demoReports, language)}
+                  </span>
+                ) : demoOffline ? (
+                  <span className="text-[12px] text-carbon">
+                    {language === "hi" ? "नंबर सूची ऑफ़लाइन" : "Number list offline"}
+                  </span>
+                ) : null}
+              </div>
+
               {!gnaniEnabled ? (
                 <p className="mt-4 max-w-xl border border-line bg-slip px-3 py-2 text-[13px] leading-5 text-carbon">
                   Live runs on the browser&apos;s built-in speech service here, and that service can stay silent
@@ -683,7 +725,7 @@ export function CallConsole({
                   {[
                     {
                       title: "Put it on speaker",
-                      body: "Keep the call on speaker. Gnani transcribes short live audio chunks. Kavach never stores the audio.",
+                      body: "Keep the call on speaker. Gnani transcribes the audio as it happens. Kavach never stores the audio.",
                     },
                     {
                       title: "Watch the red flags add up",
@@ -853,6 +895,18 @@ export function CallConsole({
 
               {phase === "ended" ? (
                 <FinalReview review={review} state={reviewState} language={language} />
+              ) : null}
+
+              {phase === "ended" ? (
+                <ActionBar
+                  language={language}
+                  callerNumber={callerNumber}
+                  onCallerNumber={setCallerNumber}
+                  score={finalRisk.score}
+                  level={finalRisk.level}
+                  summary={review?.summary ?? (language === "hi" ? "कवच ने यह कॉल संदिग्ध बताई।" : "Kavach flagged this call as suspicious.")}
+                  advice={review?.advice ?? ""}
+                />
               ) : null}
 
               <CoachPanel

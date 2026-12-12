@@ -1,6 +1,7 @@
 import { Lang } from "./coach";
 
 export const DEMO_DELAY_MS = 2600;
+export const DEMO_CALLER_NUMBER = "+91 98765 43210";
 
 export const DEMO_LINES: Record<Lang, string[]> = {
   en: [

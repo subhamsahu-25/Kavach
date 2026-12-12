@@ -9,6 +9,7 @@ interface UseGnaniSpeechOptions {
   onFinal: (text: string) => void;
   onError: (message: string) => void;
   onLevel?: (rms: number) => void;
+  onInterim?: (text: string) => void;
 }
 
 const CHUNK_SECONDS = 3;
@@ -16,6 +17,7 @@ const MIN_CHUNK_SECONDS = 2;
 const SILENCE_RMS = 0.012;
 const SILENCE_SECONDS = 0.6;
 const MAX_FAILURES = 3;
+const STREAM_RATES = new Set([8000, 16000, 44100, 48000]);
 
 export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
   const [supported, setSupported] = useState(true);
@@ -39,6 +41,8 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
   const processorRef = useRef<ScriptProcessorNode | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const runIdRef = useRef(0);
+  const socketRef = useRef<WebSocket | null>(null);
+  const streamingRef = useRef(false);
 
   const pumpRef = useRef<() => void>(() => {});
 
@@ -50,6 +54,21 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
     pendingSamplesRef.current = 0;
     silenceSamplesRef.current = 0;
     uploadingRef.current = false;
+    streamingRef.current = false;
+
+    const socket = socketRef.current;
+    socketRef.current = null;
+    if (socket) {
+      socket.onopen = null;
+      socket.onmessage = null;
+      socket.onerror = null;
+      socket.onclose = null;
+      try {
+        socket.close();
+      } catch {}
+    }
+
+    optionsRef.current.onInterim?.("");
 
     if (timerRef.current) {
       clearInterval(timerRef.current);
@@ -150,6 +169,104 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
     };
   }, [pump]);
 
+  const openStream = useCallback(
+    (rate: number, runId: number): Promise<boolean> =>
+      new Promise((resolve) => {
+        if (!STREAM_RATES.has(rate) || typeof window === "undefined") {
+          resolve(false);
+          return;
+        }
+        const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+        const params = new URLSearchParams({
+          language: optionsRef.current.lang,
+          rate: String(rate),
+        });
+        let socket: WebSocket;
+        try {
+          socket = new WebSocket(`${protocol}://${window.location.host}/ws/stt?${params.toString()}`);
+        } catch {
+          resolve(false);
+          return;
+        }
+
+        let settled = false;
+        const timer = setTimeout(() => {
+          try {
+            socket.close();
+          } catch {}
+          finish(false);
+        }, 2500);
+        function finish(ok: boolean) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (!ok) {
+            try {
+              socket.close();
+            } catch {}
+          }
+          resolve(ok);
+        }
+
+        socket.onopen = () => {
+          if (!activeRef.current || runIdRef.current !== runId) {
+            try {
+              socket.close();
+            } catch {}
+            finish(false);
+            return;
+          }
+          socketRef.current = socket;
+          streamingRef.current = true;
+          finish(true);
+        };
+        socket.onmessage = (event) => {
+          let message: { type?: string; text?: string; is_final?: boolean };
+          try {
+            message = JSON.parse(String(event.data));
+          } catch {
+            return;
+          }
+          if (message.type !== "transcript" || typeof message.text !== "string") return;
+          const text = message.text.trim();
+          if (!text) return;
+          if (message.is_final === false) {
+            optionsRef.current.onInterim?.(text);
+          } else {
+            optionsRef.current.onInterim?.("");
+            optionsRef.current.onFinal(text);
+          }
+        };
+        socket.onerror = () => finish(false);
+        socket.onclose = () => {
+          socketRef.current = null;
+          if (!settled) {
+            finish(false);
+            return;
+          }
+          if (streamingRef.current && activeRef.current) {
+            streamingRef.current = false;
+            stop();
+            optionsRef.current.onError(
+              "The live stream dropped. Press retry, or use the sample call.",
+            );
+          }
+        };
+      }),
+    [stop],
+  );
+
+  const sendPcm = useCallback((samples: Float32Array) => {
+    const socket = socketRef.current;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    const pcm = new Int16Array(samples.length);
+    for (let index = 0; index < samples.length; index += 1) {
+      const sample = Math.max(-1, Math.min(1, samples[index]));
+      pcm[index] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+    }
+    socket.send(pcm.buffer);
+  }, []);
+
   const start = useCallback(async () => {
     const AudioCtor = window.AudioContext
       ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -210,33 +327,42 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
     const source = context.createMediaStreamSource(stream);
     sourceRef.current = source;
 
-    const processor = context.createScriptProcessor(4096, 1, 1);
+    const streaming = await openStream(context.sampleRate, runId);
+    if (!activeRef.current || runIdRef.current !== runId) return;
+
+    const processor = context.createScriptProcessor(streaming ? 1024 : 4096, 1, 1);
     processorRef.current = processor;
     processor.onaudioprocess = (event) => {
       if (!activeRef.current) return;
       const samples = new Float32Array(event.inputBuffer.getChannelData(0));
-      pendingRef.current.push(samples);
-      pendingSamplesRef.current += samples.length;
       let sum = 0;
       for (let index = 0; index < samples.length; index += 1) sum += samples[index] * samples[index];
       const rms = Math.sqrt(sum / samples.length);
-      silenceSamplesRef.current = rms < SILENCE_RMS ? silenceSamplesRef.current + samples.length : 0;
       optionsRef.current.onLevel?.(rms);
+      if (streamingRef.current) {
+        sendPcm(samples);
+      } else {
+        pendingRef.current.push(samples);
+        pendingSamplesRef.current += samples.length;
+        silenceSamplesRef.current = rms < SILENCE_RMS ? silenceSamplesRef.current + samples.length : 0;
+      }
     };
 
     source.connect(processor);
     processor.connect(context.destination);
 
-    timerRef.current = setInterval(() => {
-      const rate = sampleRateRef.current;
-      const full = pendingSamplesRef.current >= rate * CHUNK_SECONDS;
-      const settled = pendingSamplesRef.current >= rate * MIN_CHUNK_SECONDS
-        && silenceSamplesRef.current >= rate * SILENCE_SECONDS;
-      if (full || settled) flush();
-    }, 1000);
+    if (!streamingRef.current) {
+      timerRef.current = setInterval(() => {
+        const rate = sampleRateRef.current;
+        const full = pendingSamplesRef.current >= rate * CHUNK_SECONDS;
+        const settled = pendingSamplesRef.current >= rate * MIN_CHUNK_SECONDS
+          && silenceSamplesRef.current >= rate * SILENCE_SECONDS;
+        if (full || settled) flush();
+      }, 1000);
+    }
 
     setListening(true);
-  }, [flush, stop]);
+  }, [flush, openStream, sendPcm, stop]);
 
   return { supported, listening, start, stop };
 }
