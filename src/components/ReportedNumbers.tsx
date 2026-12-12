@@ -151,7 +151,7 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
                         ? `mono -ml-2 border border-navy bg-navy px-2 py-1 text-[13px] text-white no-underline transition-opacity duration-200 ${
                             fading ? "opacity-0" : "opacity-100"
                           }`
-                        : "mono -ml-2 border border-transparent px-2 py-1 text-[13px] underline decoration-line-strong underline-offset-4 transition-colors hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline"
+                        : "mono -ml-2 border border-transparent px-2 py-1 text-[13px] underline decoration-line-strong underline-offset-4 transition-none hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline"
                     }
                   >
                     {prettyNumber(row.number)}

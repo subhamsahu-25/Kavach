@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Lang } from "@/lib/coach";
-import { normalizeNumber, prettyNumber, reportsLabel } from "@/lib/numbers";
+import { normalizeNumber, reportsLabel } from "@/lib/numbers";
 
 const CONTACT_KEY = "kavach.alert.contact";
 
@@ -31,6 +31,9 @@ export function ActionBar({
   const [alertNote, setAlertNote] = useState("");
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [reportNote, setReportNote] = useState("");
+  const [numberSaved, setNumberSaved] = useState(false);
+  const [numberNote, setNumberNote] = useState("");
+  const numberInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -140,6 +143,21 @@ export function ActionBar({
     }
   };
 
+  const saveNumber = () => {
+    if (!normalizeNumber(callerNumber)) {
+      setNumberNote(language === "hi" ? "पहले सही कॉलर नंबर भरें।" : "Enter a valid caller number first.");
+      return;
+    }
+    setNumberSaved(true);
+    setNumberNote(language === "hi" ? "नंबर सेव हो गया।" : "Number saved.");
+  };
+
+  const editNumber = () => {
+    setNumberSaved(false);
+    setNumberNote("");
+    numberInputRef.current?.focus();
+  };
+
   const waDigits = normalizeNumber(contact);
   const waTarget = waDigits ? (waDigits.length === 10 ? `91${waDigits}` : waDigits) : "";
   const waLines =
@@ -163,7 +181,7 @@ export function ActionBar({
   const whatsappHref = `https://wa.me/${waTarget}?text=${encodeURIComponent(waLines.filter(Boolean).join("\n"))}`;
 
   const actionClass =
-    "flex items-center justify-center border border-transparent px-1.5 py-1.5 text-center leading-4 underline decoration-line-strong underline-offset-4 transition-colors hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline focus-visible:outline-red active:border-red active:bg-red active:text-white aria-expanded:border-red aria-expanded:bg-red aria-expanded:text-white aria-expanded:no-underline disabled:pointer-events-none disabled:opacity-60";
+    "flex items-center justify-center border border-transparent px-1.5 py-2 text-center leading-5 underline decoration-line-strong underline-offset-4 transition-colors hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline focus-visible:outline-red active:border-red active:bg-red active:text-white aria-expanded:border-red aria-expanded:bg-red aria-expanded:text-white aria-expanded:no-underline disabled:pointer-events-none disabled:opacity-60";
 
   return (
     <section className="border-t border-dotted border-line-strong px-5 py-4" aria-label="Next actions">
@@ -171,7 +189,7 @@ export function ActionBar({
         {language === "hi" ? "अगले कदम" : "Next actions"}
       </span>
 
-      <div className="mt-2 grid grid-cols-3 gap-x-2 text-[12px] font-semibold">
+      <div className="mt-2 grid grid-cols-2 gap-x-2 text-[14px] font-semibold">
         <button
           type="button"
           onClick={() => setOpen((previous) => !previous)}
@@ -180,9 +198,6 @@ export function ActionBar({
         >
           {language === "hi" ? "परिवार को अलर्ट भेजें" : "Alert my family"}
         </button>
-        <a href="tel:1930" className={actionClass}>
-          {language === "hi" ? "1930 पर शिकायत" : "Report to 1930"}
-        </a>
         <button
           type="button"
           onClick={reportNumber}
@@ -249,20 +264,44 @@ export function ActionBar({
         </div>
       ) : null}
 
-      <label className="mt-3 block text-[13px] leading-5 text-carbon">
-        {language === "hi" ? "कॉलर नंबर" : "Caller number"}
-        <input
-          type="tel"
-          inputMode="tel"
-          value={callerNumber}
-          onChange={(event) => onCallerNumber(event.target.value)}
-          placeholder="+91 99999 99999"
-          className="mono mt-1 block w-full border border-line-strong bg-slip px-2 py-1.5 text-[14px]"
-        />
-      </label>
-      {normalizeNumber(callerNumber) ? (
-        <p className="mono mt-1 text-[12px] text-carbon">{prettyNumber(normalizeNumber(callerNumber) ?? "")}</p>
-      ) : null}
+      <div className="mt-3">
+        <span className="block text-[13px] leading-5 text-carbon">
+          {language === "hi" ? "कॉलर नंबर" : "Caller number"}
+        </span>
+        <div className="mt-1 flex items-stretch gap-2">
+          <input
+            ref={numberInputRef}
+            type="tel"
+            inputMode="tel"
+            value={callerNumber}
+            onChange={(event) => {
+              onCallerNumber(event.target.value);
+              setNumberNote("");
+              setNumberSaved(false);
+            }}
+            readOnly={numberSaved}
+            aria-label="Caller number"
+            placeholder="+91 99999 99999"
+            className="mono block w-full min-w-0 flex-1 border border-line-strong bg-slip px-2 py-1.5 text-[14px] read-only:text-carbon"
+          />
+          <button
+            type="button"
+            onClick={numberSaved ? editNumber : saveNumber}
+            className="mono shrink-0 border border-ink px-2.5 text-[10px] uppercase tracking-[0.1em] transition-colors hover:border-red hover:bg-red hover:text-white focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline"
+          >
+            {numberSaved
+              ? language === "hi"
+                ? "बदलें"
+                : "Edit"
+              : language === "hi"
+                ? "सेव करें"
+                : "Save"}
+          </button>
+        </div>
+        {numberNote ? (
+          <p className={`mt-1 text-[13px] leading-5 ${numberSaved ? "text-safe" : "text-red"}`}>{numberNote}</p>
+        ) : null}
+      </div>
 
       {reportNote ? (
         <p className={`mt-1 text-[13px] leading-5 ${reportState === "sent" ? "text-safe" : "text-red"}`}>

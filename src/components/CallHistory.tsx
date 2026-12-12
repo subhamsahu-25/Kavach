@@ -140,7 +140,11 @@ export function CallHistory({ sessions, language, onDelete, onDeleteAll }: CallH
                     setHash(null);
                   }}
                   aria-expanded={dossierOpen}
-                  className="underline decoration-line-strong underline-offset-4 hover:decoration-red"
+                  className={
+                    dossierOpen
+                      ? "text-red underline decoration-red underline-offset-4"
+                      : "underline decoration-line-strong underline-offset-4 hover:decoration-red"
+                  }
                 >
                   {dossierOpen
                     ? language === "hi"
@@ -154,7 +158,11 @@ export function CallHistory({ sessions, language, onDelete, onDeleteAll }: CallH
                   type="button"
                   onClick={() => setOpenId(open ? null : session.id)}
                   aria-expanded={open}
-                  className="underline decoration-line-strong underline-offset-4 hover:decoration-red"
+                  className={
+                    open
+                      ? "text-red underline decoration-red underline-offset-4"
+                      : "underline decoration-line-strong underline-offset-4 hover:decoration-red"
+                  }
                 >
                   {open
                     ? language === "hi"
