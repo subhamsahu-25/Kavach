@@ -47,7 +47,7 @@ export function FinalReview({ review, state, language }: FinalReviewProps) {
 
       {state === "done" && review ? (
         <>
-          <p className="mt-1 text-[17px] leading-6">{review.summary}</p>
+          <p className="mt-1 text-[17px] leading-7">{review.summary}</p>
 
           {review.tactics.length > 0 ? (
             <ul className="mt-3 space-y-2">
