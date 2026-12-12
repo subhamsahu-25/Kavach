@@ -824,16 +824,16 @@ export function CallConsole({
 
               <section className="mt-5 border-t border-dotted border-line-strong px-5 pb-4 pt-3">
                 <div className="flex items-baseline justify-between">
-                  <span className="mono-label text-[13px] text-carbon">{language === "hi" ? "आरोप" : "Charges"}</span>
-                  <span className="mono text-[13px] text-carbon">{flags.length}</span>
+                  <span className="mono-label text-[15px] font-bold text-carbon">{language === "hi" ? "आरोप" : "Charges"}</span>
+                  <span className="mono text-[15px] font-bold text-carbon">{flags.length}</span>
                 </div>
                 {flags.length > 0 ? (
                   <ul className="mt-1">
                     {flags.slice(0, 5).map((flag) => (
-                      <li key={flag.id} className="flex items-baseline gap-3 py-1.5 text-sm">
+                      <li key={flag.id} className="flex items-baseline gap-3 py-1.5 text-[15px]">
                         <span>{language === "hi" ? flag.labelHi : flag.label}</span>
                         <span className="leader" aria-hidden="true" />
-                        <span className="mono text-[12px] text-red">+{flag.weight}</span>
+                        <span className="mono text-[13px] text-red">+{flag.weight}</span>
                       </li>
                     ))}
                   </ul>

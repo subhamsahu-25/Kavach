@@ -23,9 +23,9 @@ export function FinalReview({ review, state, language }: FinalReviewProps) {
       aria-live="polite"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="mono-label text-[13px] text-carbon">{language === "hi" ? "अंतिम समीक्षा" : "Final review"}</span>
+        <span className="mono-label text-[15px] font-bold text-carbon">{language === "hi" ? "अंतिम समीक्षा" : "Final review"}</span>
         {state === "done" && review ? (
-          <span className={`mono text-[13px] font-semibold uppercase tracking-[0.1em] ${VERDICT[review.verdict].tone}`}>
+          <span className={`mono text-[15px] font-bold uppercase tracking-[0.1em] ${VERDICT[review.verdict].tone}`}>
             {VERDICT[review.verdict][language]}
           </span>
         ) : null}
@@ -47,12 +47,12 @@ export function FinalReview({ review, state, language }: FinalReviewProps) {
 
       {state === "done" && review ? (
         <>
-          <p className="mt-1 text-[15px] leading-6">{review.summary}</p>
+          <p className="mt-1 text-[17px] leading-6">{review.summary}</p>
 
           {review.tactics.length > 0 ? (
             <ul className="mt-3 space-y-2">
               {review.tactics.map((tactic) => (
-                <li key={tactic.name} className="text-sm leading-5">
+                <li key={tactic.name} className="text-[16px] leading-5">
                   <span className="font-semibold">{tactic.name}</span>
                   {tactic.evidence ? <span className="text-carbon"> — “{tactic.evidence}”</span> : null}
                 </li>
