@@ -806,8 +806,8 @@ export function CallConsole({
             <div className="slip border border-ink/25">
               <div className="px-5 pt-5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="mono-label text-[14px] text-carbon">{language === "hi" ? "कवच / लाइव स्लिप" : "Kavach / live slip"}</span>
-                  <span className="mono text-[14px] tracking-[0.1em] text-carbon">{slipRef}</span>
+                  <span className="mono-label text-[14px] font-bold text-carbon">{language === "hi" ? "कवच स्लिप" : "Kavach slip"}</span>
+                  <span className="mono text-[14px] font-bold tracking-[0.1em] text-carbon">{slipRef}</span>
                 </div>
                 <div className="mt-2">
                   <RiskMeter score={finalRisk.score} level={finalRisk.level} language={language} />

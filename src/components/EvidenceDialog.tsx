@@ -102,7 +102,7 @@ export function EvidenceDialog({
       ? "Declined"
       : pack.risk.level === "suspicious"
         ? "On hold"
-        : "Monitoring";
+        : "Monitoring over";
   const stampTone =
     pack.risk.level === "high"
       ? "stamp stamp-land"

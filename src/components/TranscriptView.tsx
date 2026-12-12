@@ -54,18 +54,13 @@ export function TranscriptView({ lines, interim, language, active, reveal }: Tra
   const emptyCopy =
     language === "hi"
       ? "सुन रहे हैं। फोन स्पीकर पर रखें और कॉलर को बोलने दें।"
-      : "Awaiting signal. Keep the phone on speaker.";
+      : "Let's investigate the next call.";
 
   return (
     <section className="flex min-h-0 flex-col">
-      <div className="flex items-end justify-between gap-4 pb-2.5">
-        <div>
-          <h2 className="mono-label text-ink">{language === "hi" ? "कॉल लॉग" : "Call log"}</h2>
-          <p className="mt-1 text-[13px] text-carbon">
-            {language === "hi" ? "हिंदी + English code-mix" : "English + Hindi code-mix"}
-          </p>
-        </div>
-        <span className="mono text-[11px] text-carbon">
+      <div className="flex items-baseline gap-3 pb-2.5">
+        <h2 className="mono-label text-[12px] text-ink">{language === "hi" ? "कॉल लॉग" : "Call log"}</h2>
+        <span className="mono text-[12px] uppercase text-carbon">
           {lines.length}{" "}
           {language === "hi" ? (lines.length === 1 ? "पंक्ति" : "पंक्तियाँ") : lines.length === 1 ? "line" : "lines"}
         </span>

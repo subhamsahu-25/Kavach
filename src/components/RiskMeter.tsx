@@ -9,7 +9,7 @@ interface RiskMeterProps {
 }
 
 const STATE: Record<RiskLevel, { en: string; hi: string }> = {
-  safe: { en: "Monitoring", hi: "निगरानी" },
+  safe: { en: "Monitoring over", hi: "निगरानी" },
   suspicious: { en: "On hold", hi: "होल्ड पर" },
   high: { en: "Declined", hi: "अस्वीकृत" },
 };
@@ -26,7 +26,7 @@ export function RiskMeter({ score, level, language }: RiskMeterProps) {
 
   return (
     <section aria-label={aria}>
-      <span className="mono-label text-[14px] text-carbon">{title}</span>
+      <span className="mono-label text-[14px] font-bold text-carbon">{title}</span>
 
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="mono text-[63px] font-medium leading-[0.85] tracking-[-0.05em]">{score}</span>

@@ -15,9 +15,8 @@ export function SiteHeader({ mode = "landing", userEmail }: { mode?: "landing" |
   return (
     <header className="relative z-30 border-t-[3px] border-t-navy border-b border-b-line bg-paper">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
-        <Link href="/" className="flex flex-none items-baseline gap-2.5">
+        <Link href="/" className="flex flex-none items-baseline">
           <span className="display text-[22px] tracking-[-0.02em]">Kavach</span>
-          <span className="text-sm text-carbon">कवच</span>
         </Link>
 
         {mode === "console" && userEmail ? (

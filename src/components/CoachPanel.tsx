@@ -36,7 +36,7 @@ export function CoachPanel({ coach, level, language, muted, onToggleMute, onSpea
         <p className="mt-2 text-sm leading-6 text-carbon">
           {language === "hi"
             ? "अभी कोई जाना-पहचाना धोखे का पैटर्न नहीं मिला। सुनते रहें।"
-            : "No known manipulation pattern yet. Keep listening."}
+            : "No known manipulation pattern detected."}
         </p>
       </section>
     );
