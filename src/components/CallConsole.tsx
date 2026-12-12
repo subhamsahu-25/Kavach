@@ -806,8 +806,8 @@ export function CallConsole({
             <div className="slip border border-ink/25">
               <div className="px-5 pt-5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="mono-label text-[14px] font-bold text-carbon">{language === "hi" ? "कवच स्लिप" : "Kavach slip"}</span>
-                  <span className="mono text-[14px] font-bold tracking-[0.1em] text-carbon">{slipRef}</span>
+                  <span className="mono-label text-[14px] font-bold text-red">{language === "hi" ? "कवच स्लिप" : "Kavach slip"}</span>
+                  <span className="mono text-[14px] font-bold tracking-[0.1em] text-red">{slipRef}</span>
                 </div>
                 <div className="mt-2">
                   <RiskMeter score={finalRisk.score} level={finalRisk.level} language={language} ended={phase === "ended"} />
@@ -829,11 +829,11 @@ export function CallConsole({
                       </li>
                     ))}
                   </ul>
-                ) : (
+                ) : phase === "ended" ? (
                   <p className="mt-2 text-sm leading-6 text-carbon">
                     {language === "hi" ? "अभी कोई जाना-पहचाना पैटर्न नहीं मिला।" : "No known pattern yet."}
                   </p>
-                )}
+                ) : null}
                 {flags.length > 5 ? (
                   <p className="mono mt-2 text-[11px] uppercase tracking-[0.08em] text-carbon">
                     {language === "hi"
@@ -882,7 +882,7 @@ export function CallConsole({
               </section>
 
               <div className="slip-edge px-5 pb-4">
-                <Barcode value={slipRef} />
+                <Barcode value={slipRef} className="[&_p]:text-red" />
               </div>
             </div>
           </aside>

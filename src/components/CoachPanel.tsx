@@ -28,12 +28,7 @@ export function CoachPanel({ coach, level, language, ended, muted, onToggleMute,
   if (!coach) {
     return (
       <section className="border-t border-dashed border-line-strong px-5 pb-4 pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="mono-label text-carbon">{language === "hi" ? "कोच" : "Coach"}</span>
-          <span className="mono text-[11px] uppercase tracking-[0.08em] text-carbon">
-            {language === "hi" ? "तैयार" : "Standing by"}
-          </span>
-        </div>
+        <span className="mono-label text-[15px] font-bold text-carbon">{language === "hi" ? "कोच" : "Coach"}</span>
         {ended ? (
           <p className="mt-2 text-sm leading-6 text-carbon">
             {language === "hi"
