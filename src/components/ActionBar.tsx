@@ -60,15 +60,25 @@ export function ActionBar({
             ? language === "hi"
               ? "SMS भेजने की सेटिंग नहीं है। ईमेल पता डालें।"
               : "SMS sending is not set up. Use an email address instead."
-            : data.error === "rate_limited"
+            : data.error === "mail_not_configured"
               ? language === "hi"
-                ? "बहुत बार भेजा गया। कुछ मिनट बाद आज़माएं।"
-                : "Too many alerts. Try again in a few minutes."
-              : data.detail
-                ? `${language === "hi" ? "अलर्ट नहीं भेजा जा सका: " : "Could not send the alert: "}${data.detail}`
-                : language === "hi"
-                  ? "अलर्ट नहीं भेजा जा सका।"
-                  : "Could not send the alert.",
+                ? "ईमेल भेजने की सेटिंग सर्वर पर नहीं है। BREVO_API_KEY और MAIL_FROM सेट करें।"
+                : "Email sending is not set up on the server. Set BREVO_API_KEY and MAIL_FROM."
+              : data.error === "bad_email" || data.error === "bad_number"
+                ? language === "hi"
+                  ? "ईमेल पता या नंबर ठीक नहीं लग रहा।"
+                  : "That address or number does not look right."
+                : data.error === "rate_limited"
+                  ? language === "hi"
+                    ? "बहुत बार भेजा गया। कुछ मिनट बाद आज़माएं।"
+                    : "Too many alerts. Try again in a few minutes."
+                  : data.detail && /no sms related addons/i.test(data.detail)
+                    ? language === "hi"
+                      ? "इस Brevo खाते में SMS चालू नहीं है। ईमेल पता डालें, या Brevo में SMS एक्टिवेट करें।"
+                      : "SMS is not enabled on this Brevo account. Use an email address, or activate SMS in Brevo."
+                    : data.detail
+                      ? `${language === "hi" ? "अलर्ट नहीं भेजा जा सका: " : "Could not send the alert: "}${data.detail}`
+                      : `${language === "hi" ? "अलर्ट नहीं भेजा जा सका (HTTP " : "Could not send the alert (HTTP "}${response.status}).`,
         );
         return;
       }
@@ -121,29 +131,54 @@ export function ActionBar({
     }
   };
 
+  const waDigits = normalizeNumber(contact);
+  const waTarget = waDigits ? (waDigits.length === 10 ? `91${waDigits}` : waDigits) : "";
+  const waLines =
+    language === "hi"
+      ? [
+          "कवच अलर्ट: परिवार के फ़ोन पर एक कॉल खतरनाक लगी।",
+          `कॉलर: ${callerNumber || "दर्ज नहीं"}`,
+          `जोखिम: ${score}/100 (${level})`,
+          summary,
+          advice ? `अगला कदम: ${advice}` : "",
+          "अभी किसी दूसरे नंबर से उन्हें कॉल करें। पैसे चले गए हों तो 1930 पर शिकायत करें।",
+        ]
+      : [
+          "Kavach alert: a call on your family member's phone looked like a scam.",
+          `Caller: ${callerNumber || "not recorded"}`,
+          `Risk: ${score}/100 (${level})`,
+          summary,
+          advice ? `Next step: ${advice}` : "",
+          "Please call them now on another number. If money has moved, report to 1930.",
+        ];
+  const whatsappHref = `https://wa.me/${waTarget}?text=${encodeURIComponent(waLines.filter(Boolean).join("\n"))}`;
+
+  const actionClass =
+    "border border-transparent px-2.5 py-1.5 underline decoration-line-strong underline-offset-4 transition-colors hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline focus-visible:outline-red active:border-red active:bg-red active:text-white aria-expanded:border-red aria-expanded:bg-red aria-expanded:text-white aria-expanded:no-underline disabled:pointer-events-none disabled:opacity-60";
+
   return (
     <section className="border-t border-dotted border-line-strong px-5 py-4" aria-label="Next actions">
-      <span className="mono-label text-[13px] text-carbon">
+      <span className="mono-label text-[15px] font-bold text-carbon">
         {language === "hi" ? "अगले कदम" : "Next actions"}
       </span>
 
-      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-semibold">
+      <div className="-mx-2.5 mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-semibold">
         <button
           type="button"
           onClick={() => setOpen((previous) => !previous)}
           aria-expanded={open}
-          className="underline decoration-line-strong underline-offset-4 hover:decoration-red"
+          className={actionClass}
         >
           {language === "hi" ? "परिवार को अलर्ट भेजें" : "Alert my family"}
         </button>
-        <a href="tel:1930" className="underline decoration-line-strong underline-offset-4 hover:decoration-red">
+        <a href="tel:1930" className={actionClass}>
           {language === "hi" ? "1930 पर शिकायत" : "Report to 1930"}
         </a>
         <button
           type="button"
           onClick={reportNumber}
           disabled={reportState === "sending" || reportState === "sent"}
-          className="underline decoration-line-strong underline-offset-4 hover:decoration-red disabled:opacity-60"
+          className={actionClass}
         >
           {reportState === "sent"
             ? language === "hi"
@@ -166,37 +201,47 @@ export function ActionBar({
               ? "भरोसेमंद ईमेल या देश कोड वाला फ़ोन नंबर"
               : "Trusted email, or phone with country code"}
           </label>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1">
             <input
               type="text"
               value={contact}
               onChange={(event) => setContact(event.target.value)}
               placeholder="name@example.com / +91…"
-              className="min-w-0 flex-1 border border-line-strong bg-slip px-2 py-1.5 text-[14px]"
+              className="block w-full border border-line-strong bg-slip px-2 py-1.5 text-[14px]"
             />
-            <button
-              type="button"
-              onClick={sendAlert}
-              disabled={alertState === "sending" || !contact.trim()}
-              className="border border-ink px-3 py-1.5 text-[13px] font-semibold disabled:opacity-50"
-            >
-              {alertState === "sending"
-                ? language === "hi"
-                  ? "भेज रहे हैं…"
-                  : "Sending…"
-                : alertState === "sent"
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={sendAlert}
+                disabled={alertState === "sending" || !contact.trim()}
+                className="flex-1 border border-ink px-3 py-1.5 text-[13px] font-semibold transition-colors hover:bg-ink hover:text-slip disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-ink"
+              >
+                {alertState === "sending"
                   ? language === "hi"
-                    ? "भेज दिया"
-                    : "Sent"
-                  : language === "hi"
-                    ? "भेजें"
-                    : "Send"}
-            </button>
+                    ? "भेज रहे हैं…"
+                    : "Sending…"
+                  : alertState === "sent"
+                    ? language === "hi"
+                      ? "भेज दिया"
+                      : "Sent"
+                    : language === "hi"
+                      ? "भेजें"
+                      : "Send"}
+              </button>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 border border-ink px-3 py-1.5 text-center text-[13px] font-semibold transition-colors hover:bg-ink hover:text-slip"
+              >
+                {language === "hi" ? "WhatsApp पर भेजें" : "Send on WhatsApp"}
+              </a>
+            </div>
           </div>
           <p className="mt-1 text-[12px] leading-5 text-carbon">
             {language === "hi"
-              ? "अलर्ट में कॉलर नंबर, जोखिम स्कोर और सारांश जाता है। ऑडियो कभी नहीं जाता।"
-              : "The alert carries the caller number, risk score and summary. Audio is never sent."}
+              ? "WhatsApp में संदेश तैयार खुलता है — भेजने के लिए आप दबाएं।"
+              : "WhatsApp opens the message ready — you press send."}
           </p>
           {alertNote ? (
             <p className={`mt-1 text-[13px] leading-5 ${alertState === "sent" ? "text-safe" : "text-red"}`}>

@@ -20,6 +20,7 @@ import { EvidenceDialog } from "./EvidenceDialog";
 import { FinalReview } from "./FinalReview";
 import { ArrowIcon, MicIcon, PhoneOffIcon, PlayIcon, ReceiptIcon } from "./icons";
 import { MicMeter } from "./MicMeter";
+import { ReportedNumbers } from "./ReportedNumbers";
 import { RiskMeter } from "./RiskMeter";
 import { SiteHeader } from "./SiteHeader";
 import { TranscriptView } from "./TranscriptView";
@@ -625,6 +626,8 @@ export function CallConsole({
                 </p>
               ) : null}
 
+              <ReportedNumbers language={language} />
+
               <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                 <button
                   type="button"
@@ -717,7 +720,7 @@ export function CallConsole({
                   ))}
                 </ol>
                 <p className="mono px-5 py-4 text-[10px] uppercase tracking-[0.08em] text-carbon">
-                  No audio stored · Live transcripts stay in this browser.
+                  No audio stored · Live transcripts stay in browser.
                 </p>
               </div>
             </aside>

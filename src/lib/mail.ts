@@ -56,6 +56,16 @@ export function alertEmail(details: AlertDetails): { subject: string; text: stri
   return { subject, text, html };
 }
 
+async function brevoDetail(response: Response): Promise<string> {
+  const body = await response.text().catch(() => "");
+  try {
+    const parsed = JSON.parse(body) as { message?: unknown; error?: unknown };
+    if (typeof parsed.message === "string") return parsed.message;
+    if (typeof parsed.error === "string") return parsed.error;
+  } catch {}
+  return body.slice(0, 300) || "no detail";
+}
+
 export async function sendAlertEmail(to: string, details: AlertDetails): Promise<void> {
   const apiKey = process.env.BREVO_API_KEY?.trim();
   const from = process.env.MAIL_FROM?.trim();
@@ -77,7 +87,7 @@ export async function sendAlertEmail(to: string, details: AlertDetails): Promise
     }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error(`Brevo responded ${response.status}`);
+  if (!response.ok) throw new Error(`Brevo email ${response.status}: ${await brevoDetail(response)}`);
 }
 
 export async function sendAlertSms(to: string, details: AlertDetails): Promise<void> {
@@ -104,16 +114,7 @@ export async function sendAlertSms(to: string, details: AlertDetails): Promise<v
     }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    let detail = body.slice(0, 300);
-    try {
-      const parsed = JSON.parse(body) as { message?: unknown; error?: unknown };
-      if (typeof parsed.message === "string") detail = parsed.message;
-      else if (typeof parsed.error === "string") detail = parsed.error;
-    } catch {}
-    throw new Error(`Brevo SMS ${response.status}: ${detail || "no detail"}`);
-  }
+  if (!response.ok) throw new Error(`Brevo SMS ${response.status}: ${await brevoDetail(response)}`);
 }
 
 function escapeHtml(value: string): string {
