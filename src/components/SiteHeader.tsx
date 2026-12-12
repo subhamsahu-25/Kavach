@@ -5,9 +5,9 @@ import { ArrowIcon } from "./icons";
 import PillNav, { type PillNavItem } from "./PillNav";
 
 const LANDING_ITEMS: PillNavItem[] = [
-  { label: "How it works", href: "#how" },
-  { label: "Charges", href: "#tactics" },
-  { label: "Privacy", href: "#privacy" },
+  { label: "How it works", href: "/#how" },
+  { label: "Charges", href: "/#tactics" },
+  { label: "Privacy", href: "/#privacy" },
   { label: "Open console", href: "/call", icon: <ArrowIcon className="h-3.5 w-3.5" /> },
 ];
 

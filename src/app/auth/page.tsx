@@ -29,16 +29,11 @@ export default async function AuthPage({
       <SiteHeader />
       <main className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1fr_440px] lg:items-center lg:gap-16 lg:py-20">
         <section>
-          <p className="mono-label text-red">Console access</p>
           <h1 className="display mt-3 text-[42px] leading-[0.98] sm:text-[58px]">
             Sign in.
             <br />
-            Then take the line.
+            Let <span className="inline-block bg-red px-2 text-white">Kavach</span> take the line.
           </h1>
-          <p className="mt-6 max-w-md text-[17px] leading-7 text-carbon">
-            One email, one password, and one verification link. After that the console opens. Your
-            transcripts stay in this browser. Call audio never leaves the device and is never saved.
-          </p>
         </section>
 
         <AuthForm
