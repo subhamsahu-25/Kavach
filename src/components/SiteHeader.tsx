@@ -11,7 +11,7 @@ const LANDING_ITEMS: PillNavItem[] = [
   { label: "Open console", href: "/call", icon: <ArrowIcon className="h-3.5 w-3.5" /> },
 ];
 
-export function SiteHeader({ mode = "landing" }: { mode?: "landing" | "console" }) {
+export function SiteHeader({ mode = "landing", userEmail }: { mode?: "landing" | "console"; userEmail?: string }) {
   return (
     <header className="relative z-30 border-t-[3px] border-t-navy border-b border-b-line bg-paper">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
@@ -19,6 +19,23 @@ export function SiteHeader({ mode = "landing" }: { mode?: "landing" | "console" 
           <span className="display text-[22px] tracking-[-0.02em]">Kavach</span>
           <span className="text-sm text-carbon">कवच</span>
         </Link>
+
+        {mode === "console" && userEmail ? (
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
+            <span className="mono min-w-0 truncate text-[11px] text-copy">{userEmail}</span>
+            <button
+              type="button"
+              onClick={() => {
+                void fetch("/api/auth/signout", { method: "POST" })
+                  .catch(() => undefined)
+                  .finally(() => window.location.assign("/"));
+              }}
+              className="mono shrink-0 border border-ink px-3 py-1.5 text-[11px] uppercase tracking-[0.1em] transition-colors hover:border-red hover:bg-red hover:text-white focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline"
+            >
+              Sign out
+            </button>
+          </div>
+        ) : null}
 
         {mode === "landing" ? (
           <div className="flex min-w-0 flex-1 justify-end [overflow-x:clip]">

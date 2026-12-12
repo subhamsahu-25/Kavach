@@ -561,7 +561,7 @@ export function CallConsole({
   if (phase === "setup") {
     return (
       <div className="min-h-screen bg-paper">
-        <SiteHeader mode="console" />
+        <SiteHeader mode="console" userEmail={userEmail} />
         <main className="mx-auto max-w-7xl px-5 pb-16">
           <div className="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:py-14">
             <section>
@@ -569,8 +569,8 @@ export function CallConsole({
                 Before you put the call on speaker, open Kavach.
               </h1>
               <p className="mt-5 max-w-lg text-[18px] leading-7 text-carbon">
-                Kavach listens alongside you, flags manipulation tactics as they happen, and gives you a safe line to
-                say before money moves.
+                “One call. Every <span className="text-red">red</span> <span className="text-red">flag</span> exposed.
+                One step ahead.”
               </p>
 
               <div className="mt-8">
@@ -628,7 +628,7 @@ export function CallConsole({
 
               <ReportedNumbers language={language} />
 
-              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <div className="mt-4">
                 <button
                   type="button"
                   onClick={() => setHistoryOpen((previous) => !previous)}
@@ -637,20 +637,6 @@ export function CallConsole({
                 >
                   {language === "hi" ? `कॉल हिस्ट्री (${sessions.length})` : `Call history (${sessions.length})`}
                 </button>
-                <span className="flex min-w-0 flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
-                  <span className="mono text-[11px] break-all text-copy">{userEmail}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void fetch("/api/auth/signout", { method: "POST" })
-                        .catch(() => undefined)
-                        .finally(() => window.location.assign("/"));
-                    }}
-                    className="mono text-[11px] uppercase tracking-[0.1em] underline decoration-line-strong underline-offset-4 hover:decoration-red"
-                  >
-                    Sign out
-                  </button>
-                </span>
               </div>
               {historyOpen ? (
                 <CallHistory
@@ -747,7 +733,7 @@ export function CallConsole({
 
   return (
     <div className="min-h-screen bg-paper">
-      <SiteHeader mode="console" />
+      <SiteHeader mode="console" userEmail={userEmail} />
       <main className="mx-auto max-w-7xl px-5 pb-16">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-3">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px]">

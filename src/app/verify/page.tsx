@@ -16,23 +16,10 @@ export default async function VerifyPage({
   return (
     <div className="min-h-screen bg-paper">
       <SiteHeader mode="console" />
-      <main className="mx-auto max-w-2xl px-5 py-12 sm:py-20">
+      <main className="mx-auto max-w-xl px-5 py-12 sm:py-20">
         <section className="slip border border-ink/25 px-6 py-8 sm:px-10 sm:py-10">
-          <p className="mono-label text-red">Email check</p>
-          <h1 className="display mt-3 text-[38px] leading-[1] sm:text-[48px]">
-            {failed ? (
-              <>
-                This link
-                <br />
-                did not work.
-              </>
-            ) : (
-              <>
-                Confirm
-                <br />
-                your email.
-              </>
-            )}
+          <h1 className="display text-[38px] leading-[1] sm:text-[48px]">
+            {failed ? "This link did not work." : "Confirm your email."}
           </h1>
 
           {failed ? (

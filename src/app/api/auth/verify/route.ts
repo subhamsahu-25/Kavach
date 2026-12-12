@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { authConfigured, completeVerification, startSession } from "@/lib/auth";
+import { authConfigured, completeVerification } from "@/lib/auth";
 import { publicOrigin } from "@/lib/site";
 
 function failure(request: Request) {
@@ -23,9 +23,7 @@ export async function POST(request: Request) {
   try {
     const user = await completeVerification(token);
     if (!user) return failure(request);
-    const started = await startSession(user);
-    if (!started) return failure(request);
-    return NextResponse.redirect(`${publicOrigin(request)}/call`, 303);
+    return NextResponse.redirect(`${publicOrigin(request)}/verified`, 303);
   } catch {
     return failure(request);
   }

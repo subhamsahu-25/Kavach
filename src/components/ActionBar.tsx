@@ -35,6 +35,15 @@ export function ActionBar({
   const [numberNote, setNumberNote] = useState("");
   const numberInputRef = useRef<HTMLInputElement>(null);
 
+  const rawNational = callerNumber.startsWith("+91") ? callerNumber.slice(3) : callerNumber;
+  const nationalDigits = rawNational.replace(/\D/g, "").slice(0, 10);
+  const nationalDisplay = nationalDigits.length > 5 ? `${nationalDigits.slice(0, 5)} ${nationalDigits.slice(5)}` : nationalDigits;
+
+  useEffect(() => {
+    setNumberSaved(false);
+    setNumberNote("");
+  }, [callerNumber]);
+
   useEffect(() => {
     try {
       setContact(window.localStorage.getItem(CONTACT_KEY) ?? "");
@@ -144,8 +153,8 @@ export function ActionBar({
   };
 
   const saveNumber = () => {
-    if (!normalizeNumber(callerNumber)) {
-      setNumberNote(language === "hi" ? "पहले सही कॉलर नंबर भरें।" : "Enter a valid caller number first.");
+    if (nationalDigits.length !== 10) {
+      setNumberNote(language === "hi" ? "पूरा 10 अंकों का मोबाइल नंबर भरें।" : "Enter all 10 digits of the mobile number.");
       return;
     }
     setNumberSaved(true);
@@ -269,21 +278,33 @@ export function ActionBar({
           {language === "hi" ? "कॉलर नंबर" : "Caller number"}
         </span>
         <div className="mt-1 flex items-stretch gap-2">
-          <input
-            ref={numberInputRef}
-            type="tel"
-            inputMode="tel"
-            value={callerNumber}
-            onChange={(event) => {
-              onCallerNumber(event.target.value);
-              setNumberNote("");
-              setNumberSaved(false);
-            }}
-            readOnly={numberSaved}
-            aria-label="Caller number"
-            placeholder="+91 99999 99999"
-            className="mono block w-full min-w-0 flex-1 border border-line-strong bg-slip px-2 py-1.5 text-[14px] read-only:text-carbon"
-          />
+          <div
+            className={`mono flex min-w-0 flex-1 items-stretch border border-line-strong bg-slip focus-within:border-red ${
+              numberSaved ? "text-carbon" : ""
+            }`}
+          >
+            <span className="flex items-center pl-2 pr-2 text-[14px] text-carbon" aria-hidden="true">
+              +91
+            </span>
+            <input
+              ref={numberInputRef}
+              type="tel"
+              inputMode="numeric"
+              value={nationalDisplay}
+              onChange={(event) => {
+                let digits = event.target.value.replace(/\D/g, "");
+                if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+                digits = digits.slice(0, 10);
+                onCallerNumber(digits ? `+91 ${digits.length > 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits}` : "");
+                setNumberNote("");
+                setNumberSaved(false);
+              }}
+              disabled={numberSaved}
+              aria-label="Caller number"
+              placeholder="99999 99999"
+              className="mono block w-full min-w-0 border-0 bg-transparent py-1.5 pr-2 text-[14px] outline-none placeholder:text-carbon disabled:text-carbon"
+            />
+          </div>
           <button
             type="button"
             onClick={numberSaved ? editNumber : saveNumber}
