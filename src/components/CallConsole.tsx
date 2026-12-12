@@ -816,8 +816,8 @@ export function CallConsole({
 
               <section className="mt-5 border-t border-dotted border-line-strong px-5 pb-4 pt-3">
                 <div className="flex items-baseline justify-between">
-                  <span className="mono-label text-[15px] font-bold text-carbon">{language === "hi" ? "आरोप" : "Charges"}</span>
-                  <span className="mono text-[15px] font-bold text-carbon">{flags.length}</span>
+                  <span className="mono-label text-[15px] font-bold text-carbon underline decoration-red decoration-2 underline-offset-4">{language === "hi" ? "आरोप" : "Charges"}</span>
+                  <span className="mono text-[15px] font-bold text-red">{flags.length}</span>
                 </div>
                 {flags.length > 0 ? (
                   <ul className="mt-1">

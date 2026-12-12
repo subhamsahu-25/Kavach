@@ -194,7 +194,7 @@ export function ActionBar({
 
   return (
     <section className="border-t border-dotted border-line-strong px-5 py-4" aria-label="Next actions">
-      <span className="mono-label text-[15px] font-bold text-carbon">
+      <span className="mono-label text-[15px] font-bold text-carbon underline decoration-red decoration-2 underline-offset-4">
         {language === "hi" ? "अगले कदम" : "Next actions"}
       </span>
 

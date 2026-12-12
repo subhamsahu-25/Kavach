@@ -32,7 +32,7 @@ export function RiskMeter({ score, level, language, ended }: RiskMeterProps) {
 
   return (
     <section aria-label={aria}>
-      <span className="mono-label text-[14px] font-bold text-carbon">{title}</span>
+      <span className="mono-label text-[14px] font-bold text-carbon underline decoration-red decoration-2 underline-offset-4">{title}</span>
 
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="mono text-[63px] font-medium leading-[0.85] tracking-[-0.05em]">{score}</span>
