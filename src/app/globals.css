@@ -1,0 +1,244 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #eff1ea;
+  --color-slip: #fbfbf6;
+  --color-ink: #151713;
+  --color-navy: #13294b;
+  --color-red: #c92a22;
+  --color-amber: #9a5b00;
+  --color-safe: #1d6b4f;
+  --color-carbon: #4a4f46;
+  --color-copy: #70766a;
+  --color-line: #d3d6cb;
+  --color-line-strong: #a9aea0;
+  --color-sheet: #ffffff;
+  --font-sans: var(--font-mukta), "Nirmala UI", system-ui, sans-serif;
+  --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
+  --font-mono: var(--font-spline-mono), "Consolas", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) var(--color-paper);
+  }
+
+  body {
+    @apply bg-paper text-ink antialiased;
+    font-family: var(--font-sans);
+    caret-color: var(--color-red);
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--color-navy);
+    color: var(--color-slip);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-red);
+    outline-offset: 3px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-paper);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border: 3px solid var(--color-paper);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-carbon);
+  }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 border border-red bg-red px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-navy hover:bg-navy disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-copy;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 border border-ink bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-slip disabled:cursor-not-allowed disabled:border-line disabled:text-copy disabled:hover:bg-transparent disabled:hover:text-copy;
+  }
+
+  .btn-link {
+    @apply inline-flex items-center gap-2 text-sm font-medium text-ink underline decoration-line-strong decoration-2 underline-offset-4 transition-colors hover:decoration-red;
+  }
+
+  .check-box {
+    appearance: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+    border: 1.5px solid var(--color-carbon);
+    background-color: transparent;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .check-box:hover {
+    border-color: var(--color-ink);
+  }
+
+  .check-box:checked {
+    border-color: var(--color-navy);
+    background-color: var(--color-navy);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5' fill='none' stroke='%23fbfbf6' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
+  }
+
+  .live-dot {
+    animation: signal-pulse 1.6s ease-in-out infinite;
+  }
+
+  .slip {
+    background-color: var(--color-slip);
+    color: var(--color-ink);
+    box-shadow: none;
+  }
+
+  .slip-edge {
+    border-bottom: 2px dashed var(--color-line-strong);
+  }
+
+  .rule-double {
+    border-top: 3px double var(--color-ink);
+  }
+
+  .leader {
+    flex: 1 1 auto;
+    min-width: 1.5rem;
+    margin: 0 0.5rem 0.28em;
+    border-bottom: 1px dotted var(--color-line-strong);
+  }
+
+  .stamp {
+    display: inline-block;
+    border: 3px double var(--color-red);
+    color: var(--color-red);
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transform: rotate(-6deg);
+    padding: 0.3rem 0.9rem;
+    opacity: 0.92;
+  }
+
+  .stamp-navy {
+    border-color: var(--color-navy);
+    color: var(--color-navy);
+  }
+
+  .stamp-land {
+    animation: stamp-settle 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes stamp-settle {
+  from {
+    opacity: 0;
+    transform: rotate(-11deg) scale(1.18);
+  }
+  to {
+    opacity: 0.92;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+@keyframes signal-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .live-dot {
+    animation: none;
+  }
+
+  .stamp-land {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .check-box {
+    appearance: auto;
+    border: initial;
+    background-image: none;
+  }
+}
+
+@media print {
+  body.kavach-dialog-open {
+    background: #fff;
+    color: #000;
+  }
+
+  body.kavach-dialog-open header,
+  body.kavach-dialog-open main,
+  body.kavach-dialog-open footer {
+    display: none !important;
+  }
+
+  body.kavach-dialog-open [data-print-root] {
+    background: #fff;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .stamp {
+    transform: none;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}
