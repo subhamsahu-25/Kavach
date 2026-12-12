@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { detectTactics } from "./tactics";
+import { DEMO_LINES } from "./demo";
+import { scoreRisk } from "./risk";
+import { TACTIC_RULES, detectTactics, uniqueTactics } from "./tactics";
 
 describe("detectTactics", () => {
   it("flags an English digital arrest script", () => {
@@ -70,5 +72,99 @@ describe("detectTactics", () => {
     expect(ids).not.toContain("kyc");
     expect(ids).not.toContain("payment");
     expect(ids).not.toContain("otp");
+    expect(ids).not.toContain("authority");
+    expect(ids).not.toContain("prize");
+  });
+
+  it("does not match short agency codes inside ordinary words", () => {
+    const ids = detectTactics("The training on acid and lucid warranty terms was calm.").map(
+      (match) => match.id,
+    );
+    expect(ids).not.toContain("authority");
+    expect(ids).not.toContain("threat");
+  });
+
+  it("does not treat lowercase ed or bare pan as an agency or identity word", () => {
+    const ids = detectTactics("Ed washed the pan after dinner.").map((match) => match.id);
+    expect(ids).not.toContain("authority");
+    expect(ids).not.toContain("kyc");
+  });
+
+  it("keeps the landing-page weights unchanged", () => {
+    expect(TACTIC_RULES.map((rule) => [rule.id, rule.weight])).toEqual([
+      ["otp", 22],
+      ["payment", 20],
+      ["remote_access", 20],
+      ["threat", 16],
+      ["authority", 14],
+      ["secrecy", 14],
+      ["isolation", 12],
+      ["urgency", 10],
+      ["courier", 8],
+      ["kyc", 8],
+      ["prize", 6],
+      ["verification", 5],
+    ]);
+  });
+
+  it("flags the expanded English vocabulary", () => {
+    const cases: [string, string][] = [
+      ["Read out the CVV on your card.", "otp"],
+      ["Type the security code now.", "otp"],
+      ["Your account is frozen until KYC is done.", "kyc"],
+      ["This is a digital arrest notice from the CBI.", "threat"],
+      ["Scan the QR code to get your refund.", "payment"],
+      ["Download the APK and allow accessibility permission.", "remote_access"],
+      ["Your lottery prize money is ready.", "prize"],
+      ["Stay on the call and cooperate.", "isolation"],
+      ["This is a confidential investigation.", "secrecy"],
+      ["Guaranteed returns on your trading account.", "prize"],
+      ["Press 1 to continue.", "urgency"],
+      ["This is your final warning.", "urgency"],
+      ["A shipment with contraband was caught.", "courier"],
+      ["Share screen with me.", "remote_access"],
+      ["Share your pan number with me.", "kyc"],
+      ["An ed officer is on the line.", "authority"],
+      ["The blocked account cannot receive money.", "kyc"],
+    ];
+    for (const [text, id] of cases) {
+      expect(detectTactics(text).map((match) => match.id), text).toContain(id);
+    }
+  });
+
+  it("flags the expanded Hindi vocabulary", () => {
+    const cases: [string, string][] = [
+      ["सीवीवी बताइए।", "otp"],
+      ["आपका खाता फ्रीज हो जाएगा।", "kyc"],
+      ["यह डिजिटल अरेस्ट है।", "threat"],
+      ["क्यूआर कोड स्कैन कीजिए।", "payment"],
+      ["स्क्रीन शेयर कीजिए।", "remote_access"],
+      ["गारंटीड रिटर्न मिलेगा।", "prize"],
+      ["कॉल मत काटिए।", "isolation"],
+      ["किसी को मत बताइए।", "secrecy"],
+      ["आखिरी मौका है।", "urgency"],
+      ["ट्रैकिंग नंबर बताइए।", "courier"],
+      ["सिम ब्लॉक हो जाएगा।", "kyc"],
+      ["पैसे ट्रांसफर कीजिए।", "payment"],
+    ];
+    for (const [text, id] of cases) {
+      expect(detectTactics(text).map((match) => match.id), text).toContain(id);
+    }
+  });
+
+  it("scores a live call by the strongest phrase per tactic", () => {
+    const text = "Your bank account is being used. Move the money to the safe account.";
+    const matches = detectTactics(text);
+    const payment = uniqueTactics(matches).find((match) => match.id === "payment");
+    expect(payment?.weight).toBe(16);
+    expect(scoreRisk(matches).level).toBe("suspicious");
+  });
+
+  it("keeps the landing hero demo at 100 and high", () => {
+    for (const lang of ["en", "hi"] as const) {
+      const risk = scoreRisk(DEMO_LINES[lang].flatMap((line) => detectTactics(line)));
+      expect(risk.score, lang).toBe(100);
+      expect(risk.level, lang).toBe("high");
+    }
   });
 });
