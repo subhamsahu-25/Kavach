@@ -75,12 +75,6 @@ export function CoachPanel({ coach, level, language, muted, onToggleMute, onSpea
       </div>
 
       <p className="display mt-3 text-[24px] leading-[1.12] sm:text-[26px]">{coach.speak}</p>
-
-      <p className="mt-4 border-t border-white/25 pt-3 text-xs leading-5">
-        {language === "hi"
-          ? "यह सलाह है, कानूनी फैसला नहीं। आधिकारिक नंबर पर खुद जांच करें।"
-          : "Guidance, not a legal verdict. Verify any demand on an official number."}
-      </p>
     </section>
   );
 }

@@ -168,7 +168,7 @@ export function CallHistory({ sessions, language, onDelete, onDeleteAll }: CallH
           type="button"
           onClick={() => {
             const ok = window.confirm(
-              language === "hi" ? "पूरी कॉल हिस्ट्री हटाएं?" : "Delete all saved calls from this browser?",
+              language === "hi" ? "इस अकाउंट की सारी सेव कॉल हटाएं?" : "Delete all saved calls for this account?",
             );
             if (ok) onDeleteAll();
           }}

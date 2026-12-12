@@ -27,13 +27,13 @@ export function RiskMeter({ score, level, language }: RiskMeterProps) {
   return (
     <section aria-label={aria}>
       <div className="flex items-center justify-between gap-3">
-        <span className="mono-label text-carbon">{title}</span>
+        <span className="mono-label text-[14px] text-carbon">{title}</span>
         {level === "safe" ? (
           <span className="mono text-[11px] font-semibold uppercase tracking-[0.08em] text-safe">{state}</span>
         ) : (
           <span
             key={level}
-            className={`stamp stamp-land px-2.5 py-1 text-[12px] ${
+            className={`stamp stamp-land px-2.5 py-1 text-[15px] ${
               level === "suspicious" ? "border-amber text-amber" : ""
             }`}
           >

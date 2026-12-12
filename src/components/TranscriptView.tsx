@@ -58,7 +58,7 @@ export function TranscriptView({ lines, interim, language, active, reveal }: Tra
 
   return (
     <section className="flex min-h-0 flex-col">
-      <div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-2.5">
+      <div className="flex items-end justify-between gap-4 pb-2.5">
         <div>
           <h2 className="mono-label text-ink">{language === "hi" ? "कॉल लॉग" : "Call log"}</h2>
           <p className="mt-1 text-[13px] text-carbon">
@@ -115,11 +115,6 @@ export function TranscriptView({ lines, interim, language, active, reveal }: Tra
         )}
       </div>
 
-      {!active ? (
-        <p className="mt-3 border-t border-line pt-3 text-[11px] text-carbon">
-          {language === "hi" ? "लॉग बंद। ऑडियो कभी सेव नहीं हुआ।" : "Log closed. Audio was never stored."}
-        </p>
-      ) : null}
     </section>
   );
 }

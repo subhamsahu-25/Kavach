@@ -3,11 +3,15 @@ import { TranscriptLine } from "./evidence";
 import { Review } from "./review";
 import { RiskLevel, scoreRisk } from "./risk";import { detectTactics } from "./tactics";
 
-const KEY = "kavach.history.v3";
+const KEY_PREFIX = "kavach.history.v3";
 const V2_KEY = "kavach.session.v2";
 const V1_KEY = "kavach.session.v1";
 const MAX_SAVED_LINES = 500;
 const MAX_SESSIONS = 20;
+
+function historyKey(account: string): string {
+  return `${KEY_PREFIX}:${account.trim().toLowerCase()}`;
+}
 
 interface StoredLine {
   id: string;
@@ -120,10 +124,10 @@ function parseSession(value: unknown): StoredSession | null {
   };
 }
 
-function readAll(): StoredSession[] {
+function readAll(account: string): StoredSession[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(historyKey(account));
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
@@ -136,10 +140,10 @@ function readAll(): StoredSession[] {
   }
 }
 
-function writeAll(sessions: StoredSession[]): boolean {
+function writeAll(account: string, sessions: StoredSession[]): boolean {
   try {
     window.localStorage.setItem(
-      KEY,
+      historyKey(account),
       JSON.stringify(
         sessions.slice(0, MAX_SESSIONS).map((session) => ({
           id: session.id,
@@ -206,18 +210,21 @@ function migrateV2(): StoredSession | null {
   }
 }
 
-export function saveSession(session: {
-  id: string;
-  language: Lang;
-  lines: TranscriptLine[];
-  startedAt: number;
-  endedAt: number;
-  score: number;
-  level: RiskLevel;
-  review: Review | null;
-}): boolean {
+export function saveSession(
+  account: string,
+  session: {
+    id: string;
+    language: Lang;
+    lines: TranscriptLine[];
+    startedAt: number;
+    endedAt: number;
+    score: number;
+    level: RiskLevel;
+    review: Review | null;
+  },
+): boolean {
   if (typeof window === "undefined" || session.lines.length === 0) return false;
-  const all = readAll();
+  const all = readAll(account);
   const existing = all.find((item) => item.id === session.id);
   const next: StoredSession = {
     id: session.id,
@@ -231,39 +238,39 @@ export function saveSession(session: {
     review: session.review,
   };
   const rest = all.filter((item) => item.id !== session.id);
-  return writeAll([next, ...rest]);
+  return writeAll(account, [next, ...rest]);
 }
 
-export function loadSessions(): StoredSession[] {
+export function loadSessions(account: string): StoredSession[] {
   if (typeof window === "undefined") return [];
-  const sessions = readAll();
+  const sessions = readAll(account);
   if (sessions.length > 0) return sessions;
   const migrated = migrateV2();
   if (migrated) {
-    writeAll([migrated]);
+    writeAll(account, [migrated]);
     return [migrated];
   }
   return [];
 }
 
-export function deleteSession(id: string): void {
+export function deleteSession(account: string, id: string): void {
   if (typeof window === "undefined") return;
-  const rest = readAll().filter((item) => item.id !== id);
+  const rest = readAll(account).filter((item) => item.id !== id);
   if (rest.length === 0) {
     try {
-      window.localStorage.removeItem(KEY);
+      window.localStorage.removeItem(historyKey(account));
     } catch {
       return;
     }
     return;
   }
-  writeAll(rest);
+  writeAll(account, rest);
 }
 
-export function clearSessions(): void {
+export function clearSessions(account: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(KEY);
+    window.localStorage.removeItem(historyKey(account));
     window.localStorage.removeItem(V2_KEY);
     window.localStorage.removeItem(V1_KEY);
   } catch {

@@ -306,16 +306,16 @@ export function CallConsole({
     setReviewState("idle");
     startedAtRef.current = 0;
     historyIdRef.current = null;
-    setSessions(loadSessions());
-  }, []);
+    setSessions(loadSessions(userEmail));
+  }, [userEmail]);
 
   useEffect(() => {
     document.documentElement.lang = language === "hi" ? "hi" : "en";
   }, [language]);
 
   useEffect(() => {
-    setSessions(loadSessions());
-  }, []);
+    setSessions(loadSessions(userEmail));
+  }, [userEmail]);
 
   useEffect(() => {
     if (!reveal) return;
@@ -375,7 +375,7 @@ export function CallConsole({
   useEffect(() => {
     if (phase !== "ended" || source !== "live" || lines.length === 0) return;
     if (!historyIdRef.current) historyIdRef.current = `call-${Date.now().toString(36)}`;
-    const ok = saveSession({
+    const ok = saveSession(userEmail, {
       id: historyIdRef.current,
       language,
       lines,
@@ -386,8 +386,8 @@ export function CallConsole({
       review,
     });
     setSaveState(ok ? "saved" : "failed");
-    if (ok) setSessions(loadSessions());
-  }, [phase, source, lines, language, startedAt, endedAt, finalRisk.score, finalRisk.level, review]);
+    if (ok) setSessions(loadSessions(userEmail));
+  }, [phase, source, lines, language, startedAt, endedAt, finalRisk.score, finalRisk.level, review, userEmail]);
 
   const duration = Math.max(0, Math.floor(((endedAt || now) - startedAt) / 1000));
 
@@ -433,14 +433,14 @@ export function CallConsole({
   }, [speech]);
 
   const removeSession = useCallback((id: string) => {
-    deleteSession(id);
-    setSessions(loadSessions());
-  }, []);
+    deleteSession(userEmail, id);
+    setSessions(loadSessions(userEmail));
+  }, [userEmail]);
 
   const removeAllSessions = useCallback(() => {
-    clearSessions();
+    clearSessions(userEmail);
     setSessions([]);
-  }, []);
+  }, [userEmail]);
 
   const downloadJson = useCallback(() => {
     if (!pack) return;
@@ -721,40 +721,23 @@ export function CallConsole({
           </div>
         ) : null}
 
-        {phase === "ended" ? (
-          <p className="mt-4 max-w-3xl text-xs leading-5 text-carbon">
-            {language === "hi"
-              ? "कॉल समाप्त। कवच ने कोई ऑडियो सेव नहीं किया। टेक्स्ट एविडेंस पैक देखें या नई कॉल शुरू करें।"
-              : "Call ended. Kavach saved no audio. Review the text evidence pack, or start a new call."}
-          </p>
-        ) : null}
-
         <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
           <aside className="order-1 lg:order-2">
             <div className="slip border border-ink/25">
               <div className="px-5 pt-5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="mono-label text-carbon">{language === "hi" ? "कवच / लाइव स्लिप" : "Kavach / live slip"}</span>
-                  <span className="mono text-[11px] tracking-[0.1em] text-carbon">{slipRef}</span>
+                  <span className="mono-label text-[14px] text-carbon">{language === "hi" ? "कवच / लाइव स्लिप" : "Kavach / live slip"}</span>
+                  <span className="mono text-[14px] tracking-[0.1em] text-carbon">{slipRef}</span>
                 </div>
                 <div className="mt-2">
                   <RiskMeter score={finalRisk.score} level={finalRisk.level} language={language} />
                 </div>
-                {phase === "ended" && reviewState === "done" && review ? (
-                  <p className="mono mt-2 text-[10px] uppercase tracking-[0.08em] text-carbon">
-                    {language === "hi"
-                      ? `स्थानीय नियम ${risk.score} · जेमिनी ${
-                          review.verdict === "high" ? "उच्च" : review.verdict === "suspicious" ? "संदिग्ध" : "सुरक्षित"
-                        } · अंतिम ${finalRisk.score}`
-                      : `Local rules ${risk.score} · Gemini ${review.verdict} · Final ${finalRisk.score}`}
-                  </p>
-                ) : null}
               </div>
 
               <section className="mt-5 border-t border-dotted border-line-strong px-5 pb-4 pt-3">
                 <div className="flex items-baseline justify-between">
-                  <span className="mono-label text-carbon">{language === "hi" ? "आरोप" : "Charges"}</span>
-                  <span className="mono text-[11px] text-carbon">{flags.length}</span>
+                  <span className="mono-label text-[13px] text-carbon">{language === "hi" ? "आरोप" : "Charges"}</span>
+                  <span className="mono text-[13px] text-carbon">{flags.length}</span>
                 </div>
                 {flags.length > 0 ? (
                   <ul className="mt-1">
