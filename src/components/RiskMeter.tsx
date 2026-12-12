@@ -35,7 +35,7 @@ export function RiskMeter({ score, level, language }: RiskMeterProps) {
         ) : (
           <span
             key={level}
-            className={`stamp stamp-land mr-[45px] px-2.5 py-1 text-[18px] ${
+            className={`stamp stamp-land mr-[45px] px-2.5 py-1 text-[18px] sm:mr-[90px] ${
               level === "suspicious" ? "border-amber text-amber" : ""
             }`}
           >
