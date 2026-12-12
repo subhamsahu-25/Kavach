@@ -69,7 +69,7 @@ export function CallConsole({
   const startedAtRef = useRef(0);
   const demoIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const spokenHighRef = useRef(false);
+  const spokenTextRef = useRef<string | null>(null);
   const endCallRef = useRef<() => void>(() => {});
   const coachAudioRef = useRef<HTMLAudioElement | null>(null);
   const coachUrlRef = useRef<string | null>(null);
@@ -107,19 +107,30 @@ export function CallConsole({
       const runId = ++reviewRunRef.current;
       setReview(null);
       setReviewState("loading");
-      try {
-        const response = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ transcript, language }),
-        });
-        if (!response.ok) throw new Error("review failed");
-        const data = (await response.json()) as Review;
+      const attempt = async (): Promise<Review | null> => {
+        try {
+          const response = await fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ transcript, language }),
+          });
+          if (!response.ok) return null;
+          return (await response.json()) as Review;
+        } catch {
+          return null;
+        }
+      };
+      let data = await attempt();
+      if (!data) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
         if (reviewRunRef.current !== runId) return;
+        data = await attempt();
+      }
+      if (reviewRunRef.current !== runId) return;
+      if (data) {
         setReview(data);
         setReviewState("done");
-      } catch {
-        if (reviewRunRef.current !== runId) return;
+      } else {
         setReviewState("failed");
       }
     },
@@ -197,6 +208,21 @@ export function CallConsole({
     [gnaniEnabled, language, stopCoachAudio],
   );
 
+  const speakInstant = useCallback(
+    (text: string) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        void speakCoachLine(text);
+        return;
+      }
+      stopCoachAudio();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = language === "hi" ? "hi-IN" : "en-IN";
+      utterance.rate = 0.98;
+      window.speechSynthesis.speak(utterance);
+    },
+    [language, speakCoachLine, stopCoachAudio],
+  );
+
   const begin = useCallback(
     (nextSource: Source) => {
       if (demoIntervalRef.current) {
@@ -218,7 +244,7 @@ export function CallConsole({
       setCopied(false);
       setDemoDone(false);
       setCallerNumber("");
-      spokenHighRef.current = false;
+      spokenTextRef.current = null;
       setMuted(false);
       setSaveState("idle");
       setReveal(null);
@@ -413,7 +439,7 @@ export function CallConsole({
       } catch {
         return;
       }
-    }, 700);
+    }, 200);
     return () => clearTimeout(timer);
   }, [coachKey, phase, language]);
 
@@ -459,11 +485,23 @@ export function CallConsole({
   const complaint = useMemo(() => (pack ? complaintText(pack) : ""), [pack]);
 
   useEffect(() => {
+    if (phase !== "active" || source !== "replay" || risk.level !== "high" || !shownCoach || muted) return;
+    if (!liveLine || liveLine.key !== coachKey) return;
+    if (spokenTextRef.current === shownCoach.speak) return;
+    spokenTextRef.current = shownCoach.speak;
+    speakInstant(shownCoach.speak);
+  }, [phase, source, risk.level, shownCoach, muted, liveLine, coachKey, speakInstant]);
+
+  useEffect(() => {
     if (phase !== "active" || source !== "replay" || risk.level !== "high" || !coach || muted) return;
-    if (spokenHighRef.current) return;
-    spokenHighRef.current = true;
-    void speakCoachLine(coach.speak);
-  }, [phase, source, risk.level, coach, muted, speakCoachLine]);
+    if (liveLine?.key === coachKey) return;
+    const timer = setTimeout(() => {
+      if (spokenTextRef.current) return;
+      spokenTextRef.current = coach.speak;
+      speakInstant(coach.speak);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [phase, source, risk.level, coach, muted, liveLine, coachKey, speakInstant]);
 
   const toggleMute = useCallback(() => {
     setMuted((previous) => {
