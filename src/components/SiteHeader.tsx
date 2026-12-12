@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowIcon } from "./icons";
 import PillNav, { type PillNavItem } from "./PillNav";
 
@@ -12,8 +13,13 @@ const LANDING_ITEMS: PillNavItem[] = [
 ];
 
 export function SiteHeader({ mode = "landing", userEmail }: { mode?: "landing" | "console"; userEmail?: string }) {
+  const pathname = usePathname();
+  const pinned = pathname === "/";
+
   return (
-    <header className="relative z-30 border-t-[3px] border-t-navy border-b border-b-line bg-paper">
+    <header
+      className={`${pinned ? "sticky top-0" : "relative"} z-30 border-t-[3px] border-t-navy border-b border-b-line bg-paper`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
         <Link href="/" className="flex flex-none items-baseline">
           <span className="display text-[22px] tracking-[-0.02em]">Kavach</span>
