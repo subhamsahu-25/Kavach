@@ -147,7 +147,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="how" className="border-b border-line">
+        <section id="how" className="scroll-mt-16 border-b border-line">
           <div className="mx-auto max-w-7xl px-5 py-14 sm:py-16">
             <h2 className="display text-[34px] leading-[1.02] sm:text-[42px] lg:whitespace-nowrap">
               From suspicion to documented action.
@@ -163,7 +163,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="tactics" className="border-b border-line bg-slip">
+        <section id="tactics" className="scroll-mt-16 border-b border-line bg-slip">
           <div className="mx-auto max-w-7xl px-5 py-14 sm:py-16">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 className="display max-w-xl text-[34px] leading-[1.02] sm:text-[42px]">
@@ -190,7 +190,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="privacy" className="border-b border-line">
+        <section id="privacy" className="scroll-mt-16 border-b border-line">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 pb-14 pt-8 sm:pb-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:pt-16">
             <div className="flex items-center py-10 lg:py-0">
               <h2 className="display text-[34px] leading-[1.02] sm:text-[42px]">
