@@ -810,7 +810,7 @@ export function CallConsole({
                   <span className="mono text-[14px] font-bold tracking-[0.1em] text-carbon">{slipRef}</span>
                 </div>
                 <div className="mt-2">
-                  <RiskMeter score={finalRisk.score} level={finalRisk.level} language={language} />
+                  <RiskMeter score={finalRisk.score} level={finalRisk.level} language={language} ended={phase === "ended"} />
                 </div>
               </div>
 
@@ -863,6 +863,7 @@ export function CallConsole({
                 coach={shownCoach}
                 level={finalRisk.level}
                 language={language}
+                ended={phase === "ended"}
                 muted={muted}
                 onToggleMute={toggleMute}
                 onSpeak={handleSpeak}
@@ -892,6 +893,7 @@ export function CallConsole({
               interim={interim}
               language={language}
               active={phase === "active"}
+              ended={phase === "ended"}
               reveal={reveal}
             />
           </div>

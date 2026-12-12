@@ -11,6 +11,7 @@ interface TranscriptViewProps {
   interim: string;
   language: Lang;
   active: boolean;
+  ended: boolean;
   reveal?: { id: string; chars: number } | null;
 }
 
@@ -43,7 +44,7 @@ function highlighted(text: string, matches: TacticMatch[]): ReactNode {
   return parts.map((part, index) => <Fragment key={index}>{part}</Fragment>);
 }
 
-export function TranscriptView({ lines, interim, language, active, reveal }: TranscriptViewProps) {
+export function TranscriptView({ lines, interim, language, active, ended, reveal }: TranscriptViewProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -53,8 +54,12 @@ export function TranscriptView({ lines, interim, language, active, reveal }: Tra
 
   const emptyCopy =
     language === "hi"
-      ? "सुन रहे हैं। फोन स्पीकर पर रखें और कॉलर को बोलने दें।"
-      : "Let's investigate the next call.";
+      ? ended
+        ? "अगली कॉल की जाँच करें।"
+        : "सुन रहे हैं। फोन स्पीकर पर रखें और कॉलर को बोलने दें।"
+      : ended
+        ? "Let's investigate the next call."
+        : "Let's investigate this call.";
 
   return (
     <section className="flex min-h-0 flex-col">

@@ -6,6 +6,7 @@ interface CoachPanelProps {
   coach: Coach | null;
   level: RiskLevel;
   language: Lang;
+  ended: boolean;
   muted: boolean;
   onToggleMute: () => void;
   onSpeak: () => void;
@@ -23,7 +24,7 @@ const TONE: Record<RiskLevel, string> = {
   high: "bg-red text-white",
 };
 
-export function CoachPanel({ coach, level, language, muted, onToggleMute, onSpeak }: CoachPanelProps) {
+export function CoachPanel({ coach, level, language, ended, muted, onToggleMute, onSpeak }: CoachPanelProps) {
   if (!coach) {
     return (
       <section className="border-t border-dashed border-line-strong px-5 pb-4 pt-4">
@@ -33,11 +34,13 @@ export function CoachPanel({ coach, level, language, muted, onToggleMute, onSpea
             {language === "hi" ? "तैयार" : "Standing by"}
           </span>
         </div>
-        <p className="mt-2 text-sm leading-6 text-carbon">
-          {language === "hi"
-            ? "अभी कोई जाना-पहचाना धोखे का पैटर्न नहीं मिला। सुनते रहें।"
-            : "No known manipulation pattern detected."}
-        </p>
+        {ended ? (
+          <p className="mt-2 text-sm leading-6 text-carbon">
+            {language === "hi"
+              ? "अभी कोई जाना-पहचाना धोखे का पैटर्न नहीं मिला।"
+              : "No known manipulation pattern detected."}
+          </p>
+        ) : null}
       </section>
     );
   }

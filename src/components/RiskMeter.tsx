@@ -6,18 +6,24 @@ interface RiskMeterProps {
   score: number;
   level: RiskLevel;
   language: Lang;
+  ended: boolean;
 }
 
 const STATE: Record<RiskLevel, { en: string; hi: string }> = {
-  safe: { en: "Monitoring over", hi: "निगरानी" },
+  safe: { en: "Monitoring", hi: "निगरानी" },
   suspicious: { en: "On hold", hi: "होल्ड पर" },
   high: { en: "Declined", hi: "अस्वीकृत" },
 };
 
-export function RiskMeter({ score, level, language }: RiskMeterProps) {
+export function RiskMeter({ score, level, language, ended }: RiskMeterProps) {
   const tone = riskTone(level, language);
   const title = language === "hi" ? "जोखिम कुल" : "Risk total";
-  const state = STATE[level][language];
+  const state =
+    level === "safe" && ended
+      ? language === "hi"
+        ? "निगरानी समाप्त"
+        : "Monitoring over"
+      : STATE[level][language];
   const aria =
     language === "hi"
       ? `धोखे का जोखिम स्कोर: 100 में से ${score}, ${tone.label}`
