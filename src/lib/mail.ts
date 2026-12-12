@@ -50,7 +50,6 @@ export function alertEmail(details: AlertDetails): { subject: string; text: stri
         : ""
     }
     <p style="margin:16px 0 0;font-size:15px;line-height:1.5">Please call them now on another number. If money has moved, report to 1930 and your bank.</p>
-    <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#4a4f46">Call audio was never stored. This is a guidance alert, not a legal verdict.</p>
   </div>
 </div>`;
   return { subject, text, html };

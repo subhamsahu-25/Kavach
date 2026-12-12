@@ -66,12 +66,12 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
       setFading(false);
       setCopied(digits);
       setNote(language === "hi" ? `${value} कॉपी हो गया।` : `${value} copied.`);
-      fadeTimerRef.current = setTimeout(() => setFading(true), 1300);
+      fadeTimerRef.current = setTimeout(() => setFading(true), 1200);
       clearTimerRef.current = setTimeout(() => {
         setCopied("");
         setNote("");
         setFading(false);
-      }, 1500);
+      }, 1900);
     } catch {
       setCopied("");
       setNote(
@@ -109,11 +109,6 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
             aria-label={language === "hi" ? "रिपोर्ट किए नंबर खोजें" : "Search reported numbers"}
             className="mono block w-full max-w-sm border border-line-strong bg-slip px-2 py-1.5 text-[13px]"
           />
-          <p className="mt-1 text-[12px] leading-5 text-carbon">
-            {language === "hi"
-              ? "नंबर दबाकर कॉपी करें। गिनती उन अकाउंट्स की है जिन्होंने रिपोर्ट की।"
-              : "Tap a number to copy it. The count is the accounts that reported it."}
-          </p>
 
           {state === "expired" ? (
             <p className="mt-2 text-[13px] leading-5 text-red">
@@ -148,7 +143,7 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
                     aria-pressed={copied === row.number}
                     className={
                       copied === row.number
-                        ? `mono -ml-2 border border-navy bg-navy px-2 py-1 text-[13px] text-white no-underline transition-opacity duration-200 ${
+                        ? `mono -ml-2 border border-navy bg-navy px-2 py-1 text-[13px] text-white no-underline transition-opacity duration-700 ease-out ${
                             fading ? "opacity-0" : "opacity-100"
                           }`
                         : "mono -ml-2 border border-transparent px-2 py-1 text-[13px] underline decoration-line-strong underline-offset-4 transition-none hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline"
