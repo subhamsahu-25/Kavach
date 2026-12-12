@@ -830,10 +830,10 @@ export function CallConsole({
                 {flags.length > 0 ? (
                   <ul className="mt-1">
                     {flags.slice(0, 5).map((flag) => (
-                      <li key={flag.id} className="flex items-baseline gap-3 py-1.5 text-[15px]">
+                      <li key={flag.id} className="flex items-baseline gap-3 py-1.5 text-[17px]">
                         <span>{language === "hi" ? flag.labelHi : flag.label}</span>
                         <span className="leader" aria-hidden="true" />
-                        <span className="mono text-[13px] text-red">+{flag.weight}</span>
+                        <span className="mono text-[15px] text-red">+{flag.weight}</span>
                       </li>
                     ))}
                   </ul>
