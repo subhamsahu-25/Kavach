@@ -24,7 +24,11 @@ export function FinalReview({ review, state, language }: FinalReviewProps) {
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <span className="mono-label text-[13px] text-carbon">{language === "hi" ? "अंतिम समीक्षा" : "Final review"}</span>
-        <span className="mono text-[12px] uppercase tracking-[0.08em] text-carbon">Gemini</span>
+        {state === "done" && review ? (
+          <span className={`mono text-[13px] font-semibold uppercase tracking-[0.1em] ${VERDICT[review.verdict].tone}`}>
+            {VERDICT[review.verdict][language]}
+          </span>
+        ) : null}
       </div>
 
       {state === "loading" ? (
@@ -43,9 +47,6 @@ export function FinalReview({ review, state, language }: FinalReviewProps) {
 
       {state === "done" && review ? (
         <>
-          <p className={`mono mt-2 text-[13px] font-semibold uppercase tracking-[0.1em] ${VERDICT[review.verdict].tone}`}>
-            {VERDICT[review.verdict][language]}
-          </p>
           <p className="mt-1 text-[15px] leading-6">{review.summary}</p>
 
           {review.tactics.length > 0 ? (

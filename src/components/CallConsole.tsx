@@ -60,7 +60,10 @@ export function CallConsole({
   const [reveal, setReveal] = useState<{ id: string; chars: number } | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const [reviewState, setReviewState] = useState<"idle" | "loading" | "done" | "failed">("idle");
+  const [liveLine, setLiveLine] = useState<{ key: string; text: string } | null>(null);
   const reviewRunRef = useRef(0);
+  const coachRequestRef = useRef(0);
+  const linesRef = useRef<TranscriptLine[]>([]);
   const historyIdRef = useRef<string | null>(null);
 
   const startedAtRef = useRef(0);
@@ -221,6 +224,8 @@ export function CallConsole({
       setReveal(null);
       historyIdRef.current = null;
       reviewRunRef.current += 1;
+      coachRequestRef.current += 1;
+      setLiveLine(null);
       setReview(null);
       setReviewState("idle");
     },
@@ -302,6 +307,8 @@ export function CallConsole({
     setSaveState("idle");
     setReveal(null);
     reviewRunRef.current += 1;
+    coachRequestRef.current += 1;
+    setLiveLine(null);
     setReview(null);
     setReviewState("idle");
     startedAtRef.current = 0;
@@ -371,6 +378,49 @@ export function CallConsole({
   }, [phase, review, reviewState, risk]);
   const coach = useMemo(() => buildCoach(allMatches, language, risk.level), [allMatches, language, risk.level]);
   const flags = useMemo(() => uniqueTactics(allMatches), [allMatches]);
+  const coachKey = coach
+    ? `${risk.level}:${uniqueTactics(allMatches)
+        .slice(0, 3)
+        .map((tactic) => tactic.id)
+        .join(",")}`
+    : "";
+
+  useEffect(() => {
+    linesRef.current = lines;
+  }, [lines]);
+
+  useEffect(() => {
+    if (phase !== "active" || !coachKey) return;
+    const runId = ++coachRequestRef.current;
+    const timer = setTimeout(async () => {
+      const transcript = linesRef.current
+        .map((line) => line.text)
+        .join(" ")
+        .trim()
+        .slice(-6000);
+      if (!transcript) return;
+      try {
+        const response = await fetch("/api/coach", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transcript, language }),
+          signal: AbortSignal.timeout(12_000),
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as { line?: unknown };
+        if (coachRequestRef.current !== runId || typeof data.line !== "string") return;
+        setLiveLine({ key: coachKey, text: data.line });
+      } catch {
+        return;
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [coachKey, phase, language]);
+
+  const shownCoach = useMemo(
+    () => (coach && liveLine && liveLine.key === coachKey ? { ...coach, speak: liveLine.text } : coach),
+    [coach, liveLine, coachKey],
+  );
 
   useEffect(() => {
     if (phase !== "ended" || source !== "live" || lines.length === 0) return;
@@ -424,8 +474,8 @@ export function CallConsole({
   }, [stopCoachAudio]);
 
   const handleSpeak = useCallback(() => {
-    if (coach) void speakCoachLine(coach.speak);
-  }, [coach, speakCoachLine]);
+    if (shownCoach) void speakCoachLine(shownCoach.speak);
+  }, [shownCoach, speakCoachLine]);
 
   const retryMic = useCallback(() => {
     setError(null);
@@ -768,7 +818,7 @@ export function CallConsole({
               ) : null}
 
               <CoachPanel
-                coach={coach}
+                coach={shownCoach}
                 level={finalRisk.level}
                 language={language}
                 muted={muted}

@@ -74,7 +74,7 @@ export function CoachPanel({ coach, level, language, muted, onToggleMute, onSpea
         </div>
       </div>
 
-      <p className="display mt-3 text-[24px] leading-[1.12] sm:text-[26px]">{coach.speak}</p>
+      <p className="display mt-3 min-h-[4.5em] text-[24px] leading-[1.12] sm:text-[26px]">{coach.speak}</p>
     </section>
   );
 }
