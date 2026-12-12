@@ -2,7 +2,13 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { isEmail, normalizeEmail, passwordProblem } from "@/lib/account";
+import {
+  TEST_ACCOUNT_EMAIL,
+  TEST_ACCOUNT_PASSWORD,
+  isEmail,
+  normalizeEmail,
+  passwordProblem,
+} from "@/lib/account";
 
 type Mode = "signin" | "signup";
 
@@ -133,6 +139,7 @@ export function AuthForm({
   }
 
   const signingUp = mode === "signup";
+  const showTestAccount = !signingUp && ready;
 
   return (
     <section className="slip border border-ink/25" aria-labelledby="auth-heading">
@@ -298,6 +305,28 @@ export function AuthForm({
           </form>
         </>
       )}
+
+      {showTestAccount ? (
+        <div className="border-t border-dotted border-line-strong px-5 py-4">
+          <p className="mono-label text-carbon">Test account for judges</p>
+          <div className="mono mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink">
+            <span>{TEST_ACCOUNT_EMAIL}</span>
+            <span>{TEST_ACCOUNT_PASSWORD}</span>
+          </div>
+          <button
+            type="button"
+            className="btn-link mt-2 text-[13px]"
+            onClick={() => {
+              setEmail(TEST_ACCOUNT_EMAIL);
+              setPassword(TEST_ACCOUNT_PASSWORD);
+              setError(null);
+              setUnverified(false);
+            }}
+          >
+            Fill test account
+          </button>
+        </div>
+      ) : null}
 
       <div className="border-t border-dotted border-line-strong px-5 py-4">
         <Link href="/" className="btn-link text-[13px]">

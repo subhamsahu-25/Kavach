@@ -1,3 +1,10 @@
+export const TEST_ACCOUNT_EMAIL = "kavach@gmail.com";
+export const TEST_ACCOUNT_PASSWORD = "kavach@123";
+
+export function isTestAccount(email: string, password: string): boolean {
+  return email === TEST_ACCOUNT_EMAIL && password === TEST_ACCOUNT_PASSWORD;
+}
+
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
 }

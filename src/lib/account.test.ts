@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { isEmail, normalizeEmail, passwordProblem, safeNextPath } from "./account";
+import {
+  TEST_ACCOUNT_EMAIL,
+  TEST_ACCOUNT_PASSWORD,
+  isEmail,
+  isTestAccount,
+  normalizeEmail,
+  passwordProblem,
+  safeNextPath,
+} from "./account";
 
 describe("normalizeEmail", () => {
   it("trims and lowercases", () => {
@@ -35,6 +43,14 @@ describe("passwordProblem", () => {
 
   it("accepts a normal password", () => {
     expect(passwordProblem("correct horse")).toBeNull();
+  });
+});
+
+describe("isTestAccount", () => {
+  it("accepts only the published judge credentials", () => {
+    expect(isTestAccount(TEST_ACCOUNT_EMAIL, TEST_ACCOUNT_PASSWORD)).toBe(true);
+    expect(isTestAccount(TEST_ACCOUNT_EMAIL, "kavach@1234")).toBe(false);
+    expect(isTestAccount("judge@example.com", TEST_ACCOUNT_PASSWORD)).toBe(false);
   });
 });
 
