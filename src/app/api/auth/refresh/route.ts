@@ -5,8 +5,8 @@ export async function POST() {
     return Response.json({ error: "Accounts are not set up yet." }, { status: 503 });
   }
   try {
-    const rotated = await rotateSession();
-    if (!rotated) {
+    const user = await rotateSession();
+    if (!user) {
       await clearSessionCookies();
       return Response.json({ error: "Session expired. Sign in again." }, { status: 401 });
     }

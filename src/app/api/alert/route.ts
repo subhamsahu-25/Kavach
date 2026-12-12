@@ -1,5 +1,5 @@
 import { isEmail } from "@/lib/account";
-import { getSessionUser } from "@/lib/auth";
+import { resolveSessionUser } from "@/lib/auth";
 import { AlertDetails, mailConfigured, sendAlertEmail, sendAlertSms, smsConfigured } from "@/lib/mail";
 import { normalizeNumber } from "@/lib/numbers";
 import { clientKey, isRateLimited } from "@/lib/server/rateLimit";
@@ -12,7 +12,7 @@ function slice(value: unknown, max: number): string {
 }
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
+  const user = await resolveSessionUser();
   if (!user) {
     return Response.json({ error: "sign_in_required" }, { status: 401 });
   }

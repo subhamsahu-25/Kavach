@@ -1,4 +1,4 @@
-import { getSessionUser } from "@/lib/auth";
+import { resolveSessionUser } from "@/lib/auth";
 import { dbConfigured, getDb } from "@/lib/db";
 import { normalizeNumber } from "@/lib/numbers";
 import { clientKey, isRateLimited } from "@/lib/server/rateLimit";
@@ -14,7 +14,7 @@ interface NumberDoc {
 }
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
+  const user = await resolveSessionUser();
   if (!user) {
     return Response.json({ error: "sign_in_required" }, { status: 401 });
   }

@@ -106,24 +106,36 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return verifyAccessToken(store.get(ACCESS_COOKIE)?.value);
 }
 
-export async function rotateSession(): Promise<boolean> {
+export async function rotateSession(): Promise<SessionUser | null> {
   const store = await cookies();
   const payload = verifyRefreshToken(store.get(REFRESH_COOKIE)?.value);
-  if (!payload || !ObjectId.isValid(payload.userId)) return false;
+  if (!payload || !ObjectId.isValid(payload.userId)) return null;
 
   const db = await getDb();
   const removed = await db.collection<RefreshDoc>("sessions").findOneAndDelete({ jti: payload.jti });
-  if (!removed) return false;
+  if (!removed) return null;
 
   const user = await db
     .collection<UserDoc>("users")
     .findOne({ _id: new ObjectId(payload.userId) }, { projection: { email: 1, emailVerified: 1 } });
-  if (!user || !user.emailVerified) return false;
+  if (!user || !user.emailVerified) return null;
 
-  const tokens = await issueTokens({ id: payload.userId, email: user.email });
-  if (!tokens) return false;
+  const sessionUser = { id: payload.userId, email: user.email };
+  const tokens = await issueTokens(sessionUser);
+  if (!tokens) return null;
   await setTokenCookies(tokens.accessToken, tokens.refreshToken);
-  return true;
+  return sessionUser;
+}
+
+export async function resolveSessionUser(): Promise<SessionUser | null> {
+  const current = await getSessionUser();
+  if (current) return current;
+  if (!authConfigured()) return null;
+  try {
+    return await rotateSession();
+  } catch {
+    return null;
+  }
 }
 
 export async function destroySession(): Promise<void> {

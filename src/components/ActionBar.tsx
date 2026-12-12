@@ -112,14 +112,23 @@ export function ActionBar({
       const data = (await response.json().catch(() => ({}))) as { reports?: number; error?: string };
       if (!response.ok || typeof data.reports !== "number") {
         setReportState("failed");
+        const offline = data.error === "not_configured" || data.error === "db_unreachable";
         setReportNote(
-          data.error === "not_configured"
+          data.error === "sign_in_required"
             ? language === "hi"
-              ? "नंबर सूची अभी ऑफ़लाइन है।"
-              : "The number list is offline right now."
-            : language === "hi"
-              ? "रिपोर्ट सेव नहीं हुई।"
-              : "Could not save the report.",
+              ? "सेशन खत्म हो गया। फिर से साइन इन करें।"
+              : "Your session expired. Sign in again."
+            : data.error === "rate_limited"
+              ? language === "hi"
+                ? "बहुत ज़्यादा कोशिशें। एक मिनट बाद फिर कोशिश करें।"
+                : "Too many attempts. Try again in a minute."
+              : offline
+                ? language === "hi"
+                  ? "नंबर सूची अभी ऑफ़लाइन है।"
+                  : "The number list is offline right now."
+                : language === "hi"
+                  ? "रिपोर्ट सेव नहीं हुई।"
+                  : "Could not save the report.",
         );
         return;
       }
@@ -154,7 +163,7 @@ export function ActionBar({
   const whatsappHref = `https://wa.me/${waTarget}?text=${encodeURIComponent(waLines.filter(Boolean).join("\n"))}`;
 
   const actionClass =
-    "border border-transparent px-2.5 py-1.5 underline decoration-line-strong underline-offset-4 transition-colors hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline focus-visible:outline-red active:border-red active:bg-red active:text-white aria-expanded:border-red aria-expanded:bg-red aria-expanded:text-white aria-expanded:no-underline disabled:pointer-events-none disabled:opacity-60";
+    "flex items-center justify-center border border-transparent px-1.5 py-1.5 text-center leading-4 underline decoration-line-strong underline-offset-4 transition-colors hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline focus-visible:outline-red active:border-red active:bg-red active:text-white aria-expanded:border-red aria-expanded:bg-red aria-expanded:text-white aria-expanded:no-underline disabled:pointer-events-none disabled:opacity-60";
 
   return (
     <section className="border-t border-dotted border-line-strong px-5 py-4" aria-label="Next actions">
@@ -162,7 +171,7 @@ export function ActionBar({
         {language === "hi" ? "अगले कदम" : "Next actions"}
       </span>
 
-      <div className="-mx-2.5 mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-semibold">
+      <div className="mt-2 grid grid-cols-3 gap-x-2 text-[12px] font-semibold">
         <button
           type="button"
           onClick={() => setOpen((previous) => !previous)}
@@ -196,20 +205,15 @@ export function ActionBar({
 
       {open ? (
         <div className="mt-3">
-          <label className="block text-[14px] leading-5 text-carbon">
-            {language === "hi"
-              ? "भरोसेमंद ईमेल या देश कोड वाला फ़ोन नंबर"
-              : "Trusted email, or phone with country code"}
-          </label>
-          <div className="mt-1">
-            <input
-              type="text"
-              value={contact}
-              onChange={(event) => setContact(event.target.value)}
-              placeholder="name@example.com / +91…"
-              className="block w-full border border-line-strong bg-slip px-2 py-1.5 text-[14px]"
-            />
-            <div className="mt-2 flex gap-2">
+          <input
+            type="text"
+            value={contact}
+            onChange={(event) => setContact(event.target.value)}
+            placeholder="name@example.com"
+            aria-label="Trusted email"
+            className="block w-full border border-line-strong bg-slip px-2 py-1.5 text-[14px]"
+          />
+          <div className="mt-2 flex gap-2">
               <button
                 type="button"
                 onClick={sendAlert}
@@ -237,12 +241,6 @@ export function ActionBar({
                 {language === "hi" ? "WhatsApp पर भेजें" : "Send on WhatsApp"}
               </a>
             </div>
-          </div>
-          <p className="mt-1 text-[12px] leading-5 text-carbon">
-            {language === "hi"
-              ? "WhatsApp में संदेश तैयार खुलता है — भेजने के लिए आप दबाएं।"
-              : "WhatsApp opens the message ready — you press send."}
-          </p>
           {alertNote ? (
             <p className={`mt-1 text-[13px] leading-5 ${alertState === "sent" ? "text-safe" : "text-red"}`}>
               {alertNote}

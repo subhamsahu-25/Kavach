@@ -1,4 +1,4 @@
-import { getSessionUser } from "@/lib/auth";
+import { resolveSessionUser } from "@/lib/auth";
 import { dbConfigured, getDb } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -11,7 +11,7 @@ interface NumberRow {
 }
 
 export async function GET(request: Request) {
-  const user = await getSessionUser();
+  const user = await resolveSessionUser();
   if (!user) {
     return Response.json({ error: "sign_in_required" }, { status: 401 });
   }

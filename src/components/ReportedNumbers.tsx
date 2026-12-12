@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Lang } from "@/lib/coach";
 import { prettyNumber } from "@/lib/numbers";
 
@@ -17,9 +17,20 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<NumberRow[]>([]);
-  const [state, setState] = useState<"idle" | "loading" | "ready" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "ready" | "failed" | "expired">("idle");
   const [copied, setCopied] = useState("");
+  const [fading, setFading] = useState(false);
   const [note, setNote] = useState("");
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+      if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -27,14 +38,17 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
     setState("loading");
     const timer = setTimeout(() => {
       fetch(`/api/numbers/list${query ? `?q=${encodeURIComponent(query)}` : ""}`)
-        .then((response) => (response.ok ? response.json() : Promise.reject(new Error("list failed"))))
+        .then((response) => {
+          if (response.status === 401) return Promise.reject(new Error("expired"));
+          return response.ok ? response.json() : Promise.reject(new Error("list failed"));
+        })
         .then((data: { numbers?: NumberRow[] }) => {
           if (cancelled) return;
           setRows(Array.isArray(data.numbers) ? data.numbers : []);
           setState("ready");
         })
-        .catch(() => {
-          if (!cancelled) setState("failed");
+        .catch((error: unknown) => {
+          if (!cancelled) setState(error instanceof Error && error.message === "expired" ? "expired" : "failed");
         });
     }, 250);
     return () => {
@@ -47,8 +61,17 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
     const value = prettyNumber(digits);
     try {
       await navigator.clipboard.writeText(value);
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+      if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
+      setFading(false);
       setCopied(digits);
       setNote(language === "hi" ? `${value} कॉपी हो गया।` : `${value} copied.`);
+      fadeTimerRef.current = setTimeout(() => setFading(true), 1300);
+      clearTimerRef.current = setTimeout(() => {
+        setCopied("");
+        setNote("");
+        setFading(false);
+      }, 1500);
     } catch {
       setCopied("");
       setNote(
@@ -92,7 +115,11 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
               : "Tap a number to copy it. The count is the accounts that reported it."}
           </p>
 
-          {state === "failed" ? (
+          {state === "expired" ? (
+            <p className="mt-2 text-[13px] leading-5 text-red">
+              {language === "hi" ? "सेशन खत्म हो गया। फिर से साइन इन करें।" : "Your session expired. Sign in again."}
+            </p>
+          ) : state === "failed" ? (
             <p className="mt-2 text-[13px] leading-5 text-red">
               {language === "hi" ? "नंबर सूची अभी ऑफ़लाइन है।" : "The number list is offline right now."}
             </p>
@@ -119,7 +146,13 @@ export function ReportedNumbers({ language }: ReportedNumbersProps) {
                     type="button"
                     onClick={() => void copyNumber(row.number)}
                     aria-pressed={copied === row.number}
-                    className="mono -ml-2 border border-transparent px-2 py-1 text-[13px] underline decoration-line-strong underline-offset-4 transition-colors hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline aria-pressed:border-red aria-pressed:bg-red aria-pressed:text-white aria-pressed:no-underline"
+                    className={
+                      copied === row.number
+                        ? `mono -ml-2 border border-navy bg-navy px-2 py-1 text-[13px] text-white no-underline transition-opacity duration-200 ${
+                            fading ? "opacity-0" : "opacity-100"
+                          }`
+                        : "mono -ml-2 border border-transparent px-2 py-1 text-[13px] underline decoration-line-strong underline-offset-4 transition-colors hover:border-red hover:bg-red hover:text-white hover:no-underline focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline"
+                    }
                   >
                     {prettyNumber(row.number)}
                   </button>

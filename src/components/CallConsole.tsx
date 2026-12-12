@@ -633,7 +633,7 @@ export function CallConsole({
                   type="button"
                   onClick={() => setHistoryOpen((previous) => !previous)}
                   aria-expanded={historyOpen}
-                  className="mono text-[11px] uppercase tracking-[0.1em] underline decoration-line-strong underline-offset-4 hover:decoration-red"
+                  className="mono border border-ink px-3 py-1.5 text-[11px] uppercase tracking-[0.1em] transition-colors hover:border-red hover:bg-red hover:text-white focus-visible:border-red focus-visible:bg-red focus-visible:text-white focus-visible:no-underline aria-expanded:border-red aria-expanded:bg-red aria-expanded:text-white"
                 >
                   {language === "hi" ? `कॉल हिस्ट्री (${sessions.length})` : `Call history (${sessions.length})`}
                 </button>
