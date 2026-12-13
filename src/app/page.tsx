@@ -130,13 +130,15 @@ export default function HomePage() {
                   <p className="display mt-1.5 pr-24 text-[22px] leading-[1.06]">
                     Hang up. Call the official number yourself.
                   </p>
-                  <span
-                    key={DEMO_RISK.level}
-                    className="stamp stamp-land absolute right-4 top-4 border-white text-[13px] text-white"
-                    aria-hidden="true"
-                  >
-                    {DEMO_STATE[DEMO_RISK.level]}
-                  </span>
+                  <div className="absolute inset-y-0 right-10 flex w-24 items-center justify-center">
+                    <span
+                      key={DEMO_RISK.level}
+                      className="stamp stamp-land border-white text-[13px] text-white"
+                      aria-hidden="true"
+                    >
+                      {DEMO_STATE[DEMO_RISK.level]}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="slip-edge px-5 pb-4 pt-4">
