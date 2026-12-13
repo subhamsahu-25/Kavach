@@ -26,7 +26,7 @@ const DEMO_BAND: Record<RiskLevel, string> = { safe: "bg-navy", suspicious: "bg-
 const STEPS = [
   {
     title: "Listen",
-    body: "Live speech is transcribed while the call stays on speaker. Kavach processes the text without saving audio.",
+    body: "Put the call on speaker on your phone and keep Kavach open on a second device. Live speech is transcribed, and no audio is saved.",
   },
   {
     title: "Itemize",

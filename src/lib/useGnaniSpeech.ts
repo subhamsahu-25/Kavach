@@ -311,7 +311,7 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
           ? "Microphone permission was blocked. Allow the mic in your browser, or use the sample call."
           : name === "NotFoundError"
             ? "No microphone was found. Plug one in, or use the sample call."
-            : "Live capture could not start. Check the microphone, or use the sample call.",
+            : "Live capture could not start. If this device is on a call, the system locks the mic: use a second device, or the sample call.",
       );
       return;
     }

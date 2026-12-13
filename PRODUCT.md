@@ -16,11 +16,11 @@ Kavach is a browser console that sits beside a suspicious call. It transcribes t
 
 ## Positioning
 
-A deterministic, explainable tactic detector with one risk number and one sentence, running beside a live Hindi-English call. It does not need an account, never stores audio, and works without a paid speech provider by falling back to the browser's speech stack.
+A deterministic, explainable tactic detector with one risk number and one sentence, running beside a live Hindi-English call. It requires an account for the console, never stores audio, and works without a paid speech provider by falling back to the browser's speech stack.
 
 ## Operating Context
 
-The phone is on speaker. The room may be noisy. The user has seconds, not minutes, and may be frightened or alone. The console is used mid-call on a phone at 375px, or on a laptop beside the phone. The demo replay is watched in a browser during a pitch. Saved transcripts are reviewed after the call.
+The phone is on speaker. The room may be noisy. The user has seconds, not minutes, and may be frightened or alone. The console runs mid-call on a second device beside the calling phone (a laptop, or a phone when the call is on another phone), because Android and iOS block mic capture on the phone that is on the call. The demo replay is watched in a browser during a pitch. Saved transcripts are reviewed after the call.
 
 ## Capabilities and Constraints
 

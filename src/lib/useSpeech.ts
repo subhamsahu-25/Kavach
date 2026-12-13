@@ -70,7 +70,7 @@ function errorMessage(code: string): string {
     return "Microphone permission was blocked. Allow the mic in your browser, or use the sample call.";
   }
   if (code === "audio-capture") {
-    return "No microphone was found. Plug one in, or use the sample call.";
+    return "The microphone could not be opened. If this device is on a call, the system locks it during the call: use a second device, or the sample call.";
   }
   if (code === "network") {
     return "The browser speech service could not be reached. Check your connection, or use the sample call.";

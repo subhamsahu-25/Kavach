@@ -56,10 +56,10 @@ export function TranscriptView({ lines, interim, language, active, ended, reveal
     language === "hi"
       ? ended
         ? "अगली कॉल की जाँच करें।"
-        : "सुन रहे हैं। फोन स्पीकर पर रखें और कॉलर को बोलने दें।"
+        : "सुन रहे हैं। कॉल एक फ़ोन पर स्पीकर से, और यह कवच दूसरे डिवाइस पर।"
       : ended
         ? "Let's investigate the next call."
-        : "Let's investigate this call.";
+        : "Listening. Call on one phone on speaker, and this Kavach on a second device.";
 
   return (
     <section className="flex min-h-0 flex-col">

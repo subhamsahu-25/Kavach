@@ -13,8 +13,8 @@ confirm a verification link before it can sign in.
 
 ## What works
 
-- Live transcription with Gnani Prisma v3.0 (`prisma-v3.0`) while the phone is on speaker. The browser cuts the
-  mic into 3-second WAV chunks (or sooner after a pause) and posts them to a server route; the route calls Gnani STT. Detection runs on each
+- Live transcription with Gnani Prisma v3.0 (`prisma-v3.0`) while the call is on speaker on your phone and this
+  console runs on a second device. The browser cuts the mic into 3-second WAV chunks (or sooner after a pause) and posts them to a server route; the route calls Gnani STT. Detection runs on each
   returned line, so the score updates through the call. Without a Gnani key it falls back to the browser Web Speech
   API in Chrome or Edge.
 - Coach voice with Gnani Timbre v3.0 (`timbre-v3.0`) when a key is set. The safe sentence is synthesized on the
@@ -45,6 +45,8 @@ confirm a verification link before it can sign in.
 
 - It does not record or store call audio. Live WAV chunks are sent to Gnani only for transcription and are not
   written to disk by Kavach. With no key, the browser's speech service processes the audio instead.
+- It cannot listen to a call on the same phone that is making it. Android and iOS lock the microphone for other
+  apps during a call, so the live console runs on a second device beside the calling phone.
 - The database is MongoDB Atlas, and it stores accounts, share-link slips and number reports. Call audio is
   still never stored; only the text pack you choose to share is saved.
 - Without `MONGODB_URI` the app cannot be used at all: sign-up, sign-in, share links and number reports all need
@@ -159,8 +161,9 @@ audio blob and Next's inline hydration scripts, so it was left out on purpose.
 7. Press New call, then open Call history to show the locally saved call. Delete it to show the cleanup.
 8. Switch the spoken language to Hindi and replay. Mention the limits: rule engine, chunked STT, not a legal
    service.
-9. If the Gnani key is set, open a live line and let it run for about 20 seconds. New lines appear roughly every
-   few seconds, and the coach sentence is spoken by Timbre.
+9. If the Gnani key is set, open a live line on a second device with the call on speaker on your phone, and let
+   it run for about 20 seconds. New lines appear roughly every few seconds, and the coach sentence is spoken by
+   Timbre.
 
 ## Layout and design
 

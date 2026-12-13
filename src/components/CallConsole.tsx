@@ -647,7 +647,7 @@ export function CallConsole({
           <div className="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:py-14">
             <section>
               <h1 className="display text-[42px] leading-[0.96] sm:text-[56px]">
-                Before you put the call on speaker, open Kavach.
+                Open Kavach on a second device, then put the call on speaker.
               </h1>
               <p className="mt-5 max-w-lg text-[18px] leading-7 text-carbon">
                 One call. Every <span className="text-red">red</span> <span className="text-red">flag</span> exposed.
@@ -756,7 +756,7 @@ export function CallConsole({
                   {[
                     {
                       title: "Put it on speaker",
-                      body: "Keep the call on speaker. Gnani transcribes the audio as it happens. Kavach never stores the audio.",
+                      body: "Keep the call on speaker on your phone, and this console on a second device near it. Gnani transcribes the room audio as it happens, and Kavach never stores it.",
                     },
                     {
                       title: "Watch the red flags add up",
