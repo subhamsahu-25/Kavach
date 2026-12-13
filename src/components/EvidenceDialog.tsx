@@ -138,7 +138,11 @@ export function EvidenceDialog({
             <h2 id="evidence-title" className="sr-only">
               Incident receipt
             </h2>
-            <span className={`${stampTone} text-[21px]`}>{stampLabel}</span>
+            <span
+              className={`${stampTone} ${pack.risk.level === "safe" ? "text-[24px]" : "text-[21px]"}`}
+            >
+              {stampLabel}
+            </span>
           </div>
 
           <div className="mt-6 border-y-2 border-ink py-3">

@@ -106,7 +106,11 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
           <div className="px-6 py-6 sm:px-10 sm:py-8">
             <div className="flex justify-center">
               <h1 className="sr-only">Incident receipt</h1>
-              <span className={`${stampTone} text-[21px]`}>{stampLabel}</span>
+              <span
+                className={`${stampTone} ${pack.risk.level === "safe" ? "text-[24px]" : "text-[21px]"}`}
+              >
+                {stampLabel}
+              </span>
             </div>
 
             <div className="mt-6 border-y-2 border-ink py-3">
