@@ -69,7 +69,6 @@ export default function HomePage() {
               curveAmount={140}
               fontSize={72}
               speed={1.6}
-              outline
               className="display"
             />
           </div>

@@ -786,9 +786,6 @@ export function CallConsole({
                     </li>
                   ))}
                 </ol>
-                <p className="mono px-5 py-4 text-[10px] uppercase tracking-[0.08em] text-carbon">
-                  No audio stored · Live transcripts stay in browser.
-                </p>
               </div>
             </aside>
           </div>
