@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_LINES } from "./demo";
 import { scoreRisk } from "./risk";
-import { TACTIC_RULES, detectTactics, uniqueTactics } from "./tactics";
+import { TACTIC_RULES, detectAcross, detectTactics, uniqueTactics } from "./tactics";
 
 describe("detectTactics", () => {
   it("flags an English digital arrest script", () => {
@@ -166,5 +166,41 @@ describe("detectTactics", () => {
       expect(risk.score, lang).toBe(100);
       expect(risk.level, lang).toBe("high");
     }
+  });
+});
+
+describe("detectAcross", () => {
+  it("recovers a phrase split across two committed lines", () => {
+    const ids = detectAcross("Do not", "tell your family about this call.").map(
+      (match) => match.id,
+    );
+    expect(ids).toContain("secrecy");
+    expect(ids).toContain("isolation");
+  });
+
+  it("keeps every span inside the current line", () => {
+    const text = "tell your family about this call.";
+    for (const match of detectAcross("Do not", text)) {
+      expect(match.start).toBeGreaterThanOrEqual(0);
+      expect(match.end).toBeLessThanOrEqual(text.length);
+      expect(match.end).toBeGreaterThan(match.start);
+    }
+  });
+
+  it("does not duplicate matches already inside the current line", () => {
+    const text = "Share the OTP now.";
+    expect(detectAcross("Hello there.", text)).toHaveLength(detectTactics(text).length);
+  });
+
+  it("falls back to the single line when there is no history", () => {
+    const text = "Share the OTP now.";
+    expect(detectAcross("", text)).toEqual(detectTactics(text));
+  });
+
+  it("does not weld unrelated sentences into a false phrase", () => {
+    const ids = detectAcross("The door is open.", "Tell me the balance.").map(
+      (match) => match.id,
+    );
+    expect(ids).not.toContain("secrecy");
   });
 });

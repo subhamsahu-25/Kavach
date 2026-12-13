@@ -11,7 +11,7 @@ import { formatClock, sessionRef } from "@/lib/format";
 import { finalRiskScore, riskLevel, scoreRisk } from "@/lib/risk";
 import type { Review } from "@/lib/review";
 import { clearSessions, deleteSession, loadSessions, saveSession, StoredSession } from "@/lib/storage";
-import { detectTactics, uniqueTactics } from "@/lib/tactics";
+import { detectAcross, uniqueTactics } from "@/lib/tactics";
 import { useGnaniSpeech } from "@/lib/useGnaniSpeech";
 import { useLiveSpeech } from "@/lib/useSpeech";
 import { ActionBar } from "./ActionBar";
@@ -82,8 +82,9 @@ export function CallConsole({
   const coachUrlRef = useRef<string | null>(null);
   const slipBodyRef = useRef("");
   const micLevelRef = useRef(0);
+  const sourceRef = useRef<Source>("live");
 
-  const makeLine = useCallback((text: string): TranscriptLine | null => {
+  const makeLine = useCallback((text: string, previous: string): TranscriptLine | null => {
     const clean = text.trim();
     if (!clean) return null;
     const at = startedAtRef.current
@@ -93,17 +94,18 @@ export function CallConsole({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       at,
       text: clean,
-      matches: detectTactics(clean),
+      matches: detectAcross(previous, clean),
     };
   }, []);
 
   const addLine = useCallback(
     (text: string) => {
-      const entry = makeLine(text);
+      const entry = makeLine(text, linesRef.current.at(-1)?.text ?? "");
       if (!entry) return;
+      linesRef.current = [...linesRef.current, entry];
       setError(null);
       setLines((previous) => [...previous, entry]);
-      setReveal({ id: entry.id, chars: 0 });
+      if (sourceRef.current === "replay") setReveal({ id: entry.id, chars: 0 });
     },
     [makeLine],
   );
@@ -245,9 +247,11 @@ export function CallConsole({
       setNow(stamp);
       setEndedAt(0);
       setLines([]);
+      linesRef.current = [];
       setInterim("");
       setError(null);
       setSource(nextSource);
+      sourceRef.current = nextSource;
       setPhase("active");
       setEvidenceOpen(false);
       setCopied(false);
@@ -307,7 +311,7 @@ export function CallConsole({
     }
     speech.stop();
     stopCoachAudio();
-    const pending = makeLine(interim);
+    const pending = makeLine(interim, lines.at(-1)?.text ?? "");
     const finalLines = pending ? [...lines, pending] : lines;
     if (pending) setLines(finalLines);
     setInterim("");
@@ -331,10 +335,12 @@ export function CallConsole({
   const reset = useCallback(() => {
     setPhase("setup");
     setLines([]);
+    linesRef.current = [];
     setInterim("");
     setError(null);
     setEvidenceOpen(false);
     setSource("live");
+    sourceRef.current = "live";
     setStartedAt(0);
     setEndedAt(0);
     setCopied(false);
@@ -880,7 +886,7 @@ export function CallConsole({
                   <span className="mono text-[14px] font-bold tracking-[0.1em] text-red">{slipRef}</span>
                 </div>
                 <div className="mt-2">
-                  <RiskMeter score={finalRisk.score} level={finalRisk.level} language={language} ended={phase === "ended"} />
+                  <RiskMeter score={finalRisk.score} level={finalRisk.level} language={language} />
                 </div>
               </div>
 

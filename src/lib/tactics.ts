@@ -359,6 +359,29 @@ export function detectTactics(text: string): TacticMatch[] {
   });
 }
 
+export function detectAcross(previous: string, text: string): TacticMatch[] {
+  const own = detectTactics(text);
+  const before = previous.trim();
+  if (!before) return own;
+
+  const shift = before.length + 1;
+  const merged = [...own];
+
+  for (const match of detectTactics(`${before} ${text}`)) {
+    if (match.end <= shift) continue;
+    const start = Math.max(0, match.start - shift);
+    const end = Math.min(text.length, match.end - shift);
+    if (end <= start) continue;
+    if (merged.some((item) => item.id === match.id && item.start === start && item.end === end)) {
+      continue;
+    }
+    merged.push({ ...match, start, end });
+  }
+
+  merged.sort((a, b) => a.start - b.start || b.weight - a.weight);
+  return merged;
+}
+
 export function uniqueTactics(matches: TacticMatch[]): TacticMatch[] {
   const byId = new Map<TacticId, TacticMatch>();
   for (const match of matches) {
