@@ -179,7 +179,7 @@ export function EvidenceDialog({
             </div>
           ) : null}
 
-          <div className="mt-6">
+          <div className="mt-6 print-hide">
             <label htmlFor="caller-number" className="mono-label text-carbon">
               {hindi ? "कॉलर नंबर (वैकल्पिक)" : "Scam caller number (optional)"}
             </label>

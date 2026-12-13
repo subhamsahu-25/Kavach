@@ -67,6 +67,7 @@ export function CallConsole({
   const [review, setReview] = useState<Review | null>(null);
   const [reviewState, setReviewState] = useState<"idle" | "loading" | "done" | "failed">("idle");
   const [liveLine, setLiveLine] = useState<{ key: string; text: string } | null>(null);
+  const [coachApiFailed, setCoachApiFailed] = useState("");
   const reviewRunRef = useRef(0);
   const coachRequestRef = useRef(0);
   const linesRef = useRef<TranscriptLine[]>([]);
@@ -258,6 +259,7 @@ export function CallConsole({
       reviewRunRef.current += 1;
       coachRequestRef.current += 1;
       setLiveLine(null);
+      setCoachApiFailed("");
       setReview(null);
       setReviewState("idle");
     },
@@ -424,6 +426,7 @@ export function CallConsole({
   useEffect(() => {
     if (phase !== "active" || !coachKey) return;
     const runId = ++coachRequestRef.current;
+    setCoachApiFailed("");
     const timer = setTimeout(async () => {
       const transcript = linesRef.current
         .map((line) => line.text)
@@ -438,12 +441,19 @@ export function CallConsole({
           body: JSON.stringify({ transcript, language }),
           signal: AbortSignal.timeout(12_000),
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (coachRequestRef.current === runId) setCoachApiFailed(coachKey);
+          return;
+        }
         const data = (await response.json()) as { line?: unknown };
-        if (coachRequestRef.current !== runId || typeof data.line !== "string") return;
+        if (coachRequestRef.current !== runId) return;
+        if (typeof data.line !== "string") {
+          setCoachApiFailed(coachKey);
+          return;
+        }
         setLiveLine({ key: coachKey, text: data.line });
       } catch {
-        return;
+        if (coachRequestRef.current === runId) setCoachApiFailed(coachKey);
       }
     }, 200);
     return () => clearTimeout(timer);
@@ -536,23 +546,24 @@ export function CallConsole({
   }, [pack, phase, slipAttempt]);
 
   useEffect(() => {
-    if (phase !== "active" || source !== "replay" || risk.level !== "high" || !shownCoach || muted) return;
+    if (phase !== "active" || risk.level !== "high" || !shownCoach || muted) return;
     if (!liveLine || liveLine.key !== coachKey) return;
     if (spokenTextRef.current === shownCoach.speak) return;
     spokenTextRef.current = shownCoach.speak;
     speakInstant(shownCoach.speak);
-  }, [phase, source, risk.level, shownCoach, muted, liveLine, coachKey, speakInstant]);
+  }, [phase, risk.level, shownCoach, muted, liveLine, coachKey, speakInstant]);
 
   useEffect(() => {
-    if (phase !== "active" || source !== "replay" || risk.level !== "high" || !coach || muted) return;
+    if (phase !== "active" || risk.level !== "high" || !coach || muted) return;
     if (liveLine?.key === coachKey) return;
+    if (source !== "replay" && coachApiFailed !== coachKey) return;
     const timer = setTimeout(() => {
-      if (spokenTextRef.current) return;
+      if (spokenTextRef.current === coach.speak) return;
       spokenTextRef.current = coach.speak;
       speakInstant(coach.speak);
     }, 2500);
     return () => clearTimeout(timer);
-  }, [phase, source, risk.level, coach, muted, liveLine, coachKey, speakInstant]);
+  }, [phase, source, risk.level, coach, muted, liveLine, coachKey, coachApiFailed, speakInstant]);
 
   const toggleMute = useCallback(() => {
     setMuted((previous) => {
@@ -561,10 +572,6 @@ export function CallConsole({
       return next;
     });
   }, [stopCoachAudio]);
-
-  const handleSpeak = useCallback(() => {
-    if (shownCoach) void speakCoachLine(shownCoach.speak);
-  }, [shownCoach, speakCoachLine]);
 
   const retryMic = useCallback(() => {
     setError(null);
@@ -908,7 +915,6 @@ export function CallConsole({
                 ended={phase === "ended"}
                 muted={muted}
                 onToggleMute={toggleMute}
-                onSpeak={handleSpeak}
               />
 
               <section className="px-5 py-4">

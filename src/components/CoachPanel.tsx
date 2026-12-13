@@ -9,7 +9,6 @@ interface CoachPanelProps {
   ended: boolean;
   muted: boolean;
   onToggleMute: () => void;
-  onSpeak: () => void;
 }
 
 const LABEL: Record<RiskLevel, { en: string; hi: string }> = {
@@ -24,7 +23,7 @@ const TONE: Record<RiskLevel, string> = {
   high: "bg-red text-white",
 };
 
-export function CoachPanel({ coach, level, language, ended, muted, onToggleMute, onSpeak }: CoachPanelProps) {
+export function CoachPanel({ coach, level, language, ended, muted, onToggleMute }: CoachPanelProps) {
   if (!coach) {
     return (
       <section className="border-t border-dashed border-line-strong px-5 pb-4 pt-4">
@@ -51,15 +50,6 @@ export function CoachPanel({ coach, level, language, ended, muted, onToggleMute,
       <div className="flex items-center justify-between gap-4">
         <span className="mono text-[11px] font-semibold uppercase tracking-[0.1em]">{label}</span>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onSpeak}
-            className="inline-flex h-8 w-8 items-center justify-center border border-white/45 transition-colors hover:bg-white hover:text-ink focus-visible:outline-white"
-            aria-label="Read the warning aloud"
-            title="Read the warning aloud"
-          >
-            <VolumeIcon className="h-4 w-4" />
-          </button>
           <button
             type="button"
             onClick={onToggleMute}

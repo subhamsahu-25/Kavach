@@ -301,8 +301,8 @@ export function ActionBar({
               }}
               disabled={numberSaved}
               aria-label="Caller number"
-              placeholder="99999 99999"
-              className="mono block w-full min-w-0 border-0 bg-transparent py-1.5 pr-2 text-[14px] outline-none placeholder:text-carbon disabled:text-carbon"
+              placeholder="----- -----"
+              className="mono block w-full min-w-0 border-0 bg-transparent py-1.5 pr-2 text-[14px] outline-none placeholder:text-carbon/45 disabled:text-carbon"
             />
           </div>
           <button

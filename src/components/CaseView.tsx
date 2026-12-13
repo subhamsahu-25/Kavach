@@ -1,18 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import { useEffect, useRef, useState } from "react";
+import { QRCodeCanvas } from "qrcode.react";
 import { EvidencePack } from "@/lib/evidence";
 import { formatClock, sessionRef } from "@/lib/format";
 
 export function CaseView({ pack }: { pack: EvidencePack }) {
   const [href, setHref] = useState("");
   const [copied, setCopied] = useState(false);
+  const qrRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     setHref(window.location.href);
   }, []);
+
+  const shareQr = async (channel: "whatsapp" | "email") => {
+    if (!href) return;
+    const canvas = qrRef.current;
+    const png = canvas ? canvas.toDataURL("image/png") : "";
+    if (png) {
+      try {
+        const file = new File([await (await fetch(png)).blob()], `kavach-${ref}.png`, { type: "image/png" });
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title: `Kavach incident ${ref}`, text: summary });
+          return;
+        }
+      } catch (error) {
+        if ((error as DOMException)?.name === "AbortError") return;
+      }
+      const link = document.createElement("a");
+      link.href = png;
+      link.download = `kavach-${ref}.png`;
+      link.click();
+    }
+    window.open(channel === "whatsapp" ? whatsappHref : mailHref, "_blank", "noopener");
+  };
 
   const copyLink = async () => {
     try {
@@ -58,7 +81,7 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="border-b border-line-strong bg-paper print-hide">
-        <div className="mx-auto flex max-w-[860px] items-baseline justify-between px-5 py-4">
+        <div className="mx-auto flex max-w-3xl items-baseline justify-between px-5 py-4">
           <Link href="/" className="display text-[24px] tracking-[-0.02em] text-red">
             Kavach
           </Link>
@@ -68,29 +91,24 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[860px] px-4 py-8 print:max-w-none print:p-0">
-        <article className="border border-ink/25 bg-sheet print:border-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-navy px-6 py-3 text-slip print:border-b-2 print:border-ink print:bg-white print:text-ink">
+      <main className="mx-auto max-w-3xl px-4 py-8 print:max-w-none print:p-0">
+        <article className="border border-ink bg-sheet print:border-0">
+          <div className="flex items-center justify-between gap-4 bg-navy px-6 py-3 text-slip print:border-b-2 print:border-ink print:bg-white print:text-ink sm:px-10">
             <span className="mono text-[11px] font-semibold uppercase tracking-[0.16em]">
               Kavach · {hindi ? "घटना रसीद" : "Incident receipt"}
             </span>
             <span className="mono text-[11px] tracking-[0.1em]">{ref}</span>
           </div>
 
-          <div className="px-6 py-6 sm:px-8">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="px-6 py-6 sm:px-10 sm:py-8">
+            <div className="flex flex-wrap items-start justify-between gap-6">
               <div>
-                <h1 className="display text-[38px] leading-none sm:text-[44px]">
-                  {hindi ? "घटना रसीद" : "Incident receipt"}
-                </h1>
-                <p className="mt-2 text-[13px] text-carbon">
-                  {hindi ? "केवल टेक्स्ट। ऑडियो कभी सेव नहीं हुआ।" : "Text only. Audio was never stored."}
-                </p>
+                <h1 className="display text-[38px] leading-none sm:text-[44px]">Incident receipt</h1>
               </div>
-              <span className={`${stampTone} mt-1 text-lg print:mt-0`}>{stampLabel}</span>
+              <span className={`${stampTone} mt-1 text-lg print:mt-0 sm:relative sm:-left-[100px]`}>{stampLabel}</span>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-y-2 border-ink py-3">
+            <div className="mt-6 border-y-2 border-ink py-3">
               <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
                 <div>
                   <dt className="mono-label text-carbon">{hindi ? "अवधि" : "Duration"}</dt>
@@ -105,42 +123,26 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
                   <dd className="mono mt-1 text-sm">{pack.tactics.length}</dd>
                 </div>
                 <div>
-                  <dt className="mono-label text-carbon">{hindi ? "स्रोत" : "Source"}</dt>
-                  <dd className="mt-1 text-sm">
-                    {pack.source === "live" ? (hindi ? "लाइव कॉल" : "Live call") : hindi ? "सैंपल कॉल" : "Sample call"}
-                  </dd>
+                  <dt className="mono-label text-carbon">{hindi ? "तारीख" : "Date"}</dt>
+                  <dd className="mono mt-1 text-sm">{pack.generatedAt.slice(0, 10)}</dd>
                 </div>
               </dl>
             </div>
 
-            {pack.transcriptHash ? (
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-dotted border-line-strong pb-4">
-                <div className="min-w-0 flex-1">
-                  <span className="mono-label text-carbon">
-                    {hindi ? "ट्रांसक्रिप्ट SHA-256" : "Transcript SHA-256"}
-                  </span>
-                  <p className="mono mt-1 break-all text-[11px] leading-5">{pack.transcriptHash}</p>
-                  <p className="mt-1 text-[11px] leading-5 text-carbon">
-                    {hindi
-                      ? "रसीद में ज़रा सा बदलाव होने पर हैश बदल जाएगा।"
-                      : "Any change to this receipt changes the hash."}
-                  </p>
-                </div>
-                <div className="flex flex-col items-center gap-1">
-                  <QRCodeSVG
-                    value={href || ref}
-                    size={200}
-                    bgColor="#ffffff"
-                    fgColor="#151713"
-                    level="L"
-                    role="img"
-                    aria-label="Receipt link QR code"
-                    title="Receipt link"
-                  />
-                  <span className="mono text-[10px] uppercase tracking-[0.08em] text-carbon">
-                    {hindi ? "यह रसीद खोलें" : "Open this receipt"}
-                  </span>
-                </div>
+            {href ? (
+              <div className="mt-6 flex justify-center border-y border-dotted border-line-strong py-4">
+                <QRCodeCanvas
+                  ref={qrRef}
+                  value={href}
+                  size={200}
+                  marginSize={2}
+                  bgColor="#ffffff"
+                  fgColor="#151713"
+                  level="L"
+                  role="img"
+                  aria-label="Receipt link QR code"
+                  title="Receipt link"
+                />
               </div>
             ) : null}
 
@@ -169,7 +171,7 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
 
             <div className="mt-6">
               <div className="flex items-baseline justify-between">
-                <span className="mono-label text-carbon">{hindi ? "ट्रांसक्रिप्ट" : "Transcript"}</span>
+                <span className="mono-label text-carbon">{hindi ? "पूरा ट्रांसक्रिप्ट" : "Full transcript"}</span>
                 <span className="mono text-[11px] text-carbon">{pack.transcript.length}</span>
               </div>
               <div className="mt-2 border-t border-ink">
@@ -192,22 +194,13 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
               </div>
             </div>
 
-            <p className="mt-6 border-t border-ink pt-3 text-[11px] leading-5 text-carbon">
-              {hindi
-                ? "सिर्फ टेक्स्ट। कवच ऑडियो सेव नहीं करता। यह शिकायत ड्राफ्ट है, कानूनी फाइलिंग नहीं। cybercrime.gov.in पर दर्ज करें या 1930 पर कॉल करें।"
-                : "Text only. Kavach never stores the call audio. The complaint is a draft, not a legal filing. File it at cybercrime.gov.in or call 1930."}
-            </p>
-            <p className="mt-2 text-[11px] leading-5 text-carbon">
-              {hindi ? "जिसके पास यह लिंक है, वह इसे पढ़ सकता है।" : "Anyone holding this link can read it."}
-            </p>
-
             <div className="mt-6 grid grid-cols-2 gap-2 border-t border-dotted border-line-strong pt-4 print-hide sm:grid-cols-4">
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn-secondary justify-center">
+              <button type="button" onClick={() => shareQr("whatsapp")} className="btn-secondary justify-center">
                 {hindi ? "व्हाट्सऐप" : "WhatsApp"}
-              </a>
-              <a href={mailHref} className="btn-secondary justify-center">
+              </button>
+              <button type="button" onClick={() => shareQr("email")} className="btn-secondary justify-center">
                 {hindi ? "ईमेल" : "Email"}
-              </a>
+              </button>
               <button type="button" onClick={copyLink} className="btn-secondary justify-center">
                 {copied ? (hindi ? "कॉपी हो गया" : "Copied") : hindi ? "लिंक कॉपी करें" : "Copy link"}
               </button>
