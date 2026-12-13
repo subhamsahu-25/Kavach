@@ -63,9 +63,9 @@ export function TranscriptView({ lines, interim, language, active, ended, reveal
 
   return (
     <section className="flex min-h-0 flex-col">
-      <div className="flex items-baseline gap-3 pb-2.5">
-        <h2 className="mono-label text-[12px] text-ink">{language === "hi" ? "कॉल लॉग" : "Call log"}</h2>
-        <span className="mono text-[12px] uppercase text-carbon">
+      <div className="flex items-baseline justify-between gap-3 pb-2.5">
+        <h2 className="mono-label text-[12px] font-bold text-ink">{language === "hi" ? "कॉल लॉग" : "Call log"}</h2>
+        <span className="mono text-[12px] font-bold uppercase text-carbon">
           {lines.length}{" "}
           {language === "hi" ? (lines.length === 1 ? "पंक्ति" : "पंक्तियाँ") : lines.length === 1 ? "line" : "lines"}
         </span>
@@ -95,7 +95,7 @@ export function TranscriptView({ lines, interim, language, active, ended, reveal
                   className="grid grid-cols-[52px_minmax(0,1fr)] gap-3 border-b border-dotted border-line-strong py-3.5"
                 >
                   <span className="mono pt-0.5 text-[11px] text-carbon">{formatClock(line.at)}</span>
-                  <p className="text-[15px] leading-6">
+                  <p className="text-[16px] leading-6">
                     {highlighted(text, matches)}
                     {typing ? <span className="text-red">▍</span> : null}
                   </p>
@@ -108,7 +108,7 @@ export function TranscriptView({ lines, interim, language, active, ended, reveal
                 aria-live="polite"
               >
                 <span className="mono pt-0.5 text-[11px] text-carbon">···</span>
-                <p className="text-[15px] italic leading-6 text-carbon">{interim}</p>
+                <p className="text-[16px] italic leading-6 text-carbon">{interim}</p>
               </article>
             ) : null}
           </div>

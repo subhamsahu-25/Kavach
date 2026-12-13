@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { buildCoach, Lang } from "@/lib/coach";
 import { DEMO_CALLER_NUMBER, DEMO_DELAY_MS, DEMO_LINES } from "@/lib/demo";
 import { downloadFile } from "@/lib/download";
@@ -14,7 +15,6 @@ import { detectTactics, uniqueTactics } from "@/lib/tactics";
 import { useGnaniSpeech } from "@/lib/useGnaniSpeech";
 import { useLiveSpeech } from "@/lib/useSpeech";
 import { ActionBar } from "./ActionBar";
-import { Barcode } from "./Barcode";
 import { CallHistory } from "./CallHistory";
 import { CoachPanel } from "./CoachPanel";
 import { EvidenceDialog } from "./EvidenceDialog";
@@ -58,10 +58,11 @@ export function CallConsole({
   const [copied, setCopied] = useState(false);
   const [packHash, setPackHash] = useState("");
   const [slipLink, setSlipLink] = useState("");
+  const [slipFailed, setSlipFailed] = useState(false);
+  const [slipAttempt, setSlipAttempt] = useState(0);
   const [demoDone, setDemoDone] = useState(false);
   const [sessions, setSessions] = useState<StoredSession[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [saveState, setSaveState] = useState<"idle" | "saved" | "failed">("idle");
   const [reveal, setReveal] = useState<{ id: string; chars: number } | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const [reviewState, setReviewState] = useState<"idle" | "loading" | "done" | "failed">("idle");
@@ -252,7 +253,6 @@ export function CallConsole({
       setCallerNumber("");
       spokenTextRef.current = null;
       setMuted(false);
-      setSaveState("idle");
       setReveal(null);
       historyIdRef.current = null;
       reviewRunRef.current += 1;
@@ -337,7 +337,6 @@ export function CallConsole({
     setDemoDone(false);
     setCallerNumber("");
     setMuted(false);
-    setSaveState("idle");
     setReveal(null);
     reviewRunRef.current += 1;
     coachRequestRef.current += 1;
@@ -468,7 +467,6 @@ export function CallConsole({
       level: finalRisk.level,
       review,
     });
-    setSaveState(ok ? "saved" : "failed");
     if (ok) setSessions(loadSessions(userEmail));
   }, [phase, source, lines, language, startedAt, endedAt, finalRisk.score, finalRisk.level, review, userEmail]);
 
@@ -502,32 +500,40 @@ export function CallConsole({
       level: finalRisk.level,
       transcriptHash: packHash || undefined,
     });
-  }, [lines, endedAt, language, source, callerNumber, finalRisk.score, finalRisk.level, startedAt, evidenceOpen, packHash]);
+  }, [lines, endedAt, language, source, callerNumber, finalRisk.score, finalRisk.level, startedAt, packHash]);
 
   const complaint = useMemo(() => (pack ? complaintText(pack) : ""), [pack]);
 
   useEffect(() => {
     setSlipLink("");
-    if (!pack) return;
-    if (!evidenceOpen && phase !== "ended") return;
+    setSlipFailed(false);
+    if (!pack || phase !== "ended") return;
     let stale = false;
     const timer = setTimeout(() => {
       fetch("/api/slips", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pack),
+        body: JSON.stringify({ pack }),
       })
-        .then((response) => (response.ok ? response.json() : null))
-        .then((data: { id?: string } | null) => {
+        .then((response) => {
+          if (!response.ok) {
+            if (!stale) setSlipFailed(true);
+            return null;
+          }
+          return response.json() as Promise<{ id?: string }>;
+        })
+        .then((data) => {
           if (!stale && data?.id) setSlipLink(`${window.location.origin}/case/${data.id}`);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!stale) setSlipFailed(true);
+        });
     }, 700);
     return () => {
       stale = true;
       clearTimeout(timer);
     };
-  }, [pack, evidenceOpen, phase]);
+  }, [pack, phase, slipAttempt]);
 
   useEffect(() => {
     if (phase !== "active" || source !== "replay" || risk.level !== "high" || !shownCoach || muted) return;
@@ -786,11 +792,6 @@ export function CallConsole({
             {source === "replay" ? (
               <span className="text-carbon">{language === "hi" ? "सिंथेटिक स्क्रिप्ट" : "Synthetic script"}</span>
             ) : null}
-            {saveState === "saved" ? (
-              <span className="text-carbon">{language === "hi" ? "लोकल सेव" : "Saved locally"}</span>
-            ) : saveState === "failed" ? (
-              <span className="text-red">{language === "hi" ? "लोकल सेव नहीं हुआ" : "Local save failed"}</span>
-            ) : null}
           </div>
 
           <div className="flex items-center gap-4">
@@ -913,17 +914,49 @@ export function CallConsole({
               <section className="px-5 py-4">
                 <button
                   type="button"
-                  onClick={() => setEvidenceOpen(true)}
-                  disabled={lines.length === 0}
+                  onClick={() => {
+                    if (!slipLink) {
+                      if (slipFailed) setSlipAttempt((count) => count + 1);
+                      return;
+                    }
+                    setEvidenceOpen(true);
+                  }}
+                  disabled={lines.length === 0 || (!slipLink && !slipFailed)}
                   className="btn-primary w-full justify-between"
                 >
-                  {language === "hi" ? "मर्चेंट कॉपी खोलें" : "Open merchant copy"}
+                  {slipLink
+                    ? language === "hi"
+                      ? "मर्चेंट कॉपी खोलें"
+                      : "Open merchant copy"
+                    : slipFailed
+                      ? language === "hi"
+                        ? "लिंक बनाएँ"
+                        : "Create the link"
+                      : phase === "ended"
+                        ? language === "hi"
+                          ? "लिंक तैयार हो रहा है"
+                          : "Preparing the link"
+                        : language === "hi"
+                          ? "रसीद कॉल के बाद"
+                          : "Receipt after the call"}
                   <ReceiptIcon />
                 </button>
               </section>
 
-              <div className="slip-edge px-5 pb-4">
-                <Barcode value={slipRef} className="[&_p]:text-red" />
+              <div className="slip-edge flex flex-col items-center gap-2 px-5 pb-4 pt-4">
+                {slipLink ? (
+                  <QRCodeSVG
+                    value={slipLink}
+                    size={120}
+                    bgColor="#fbfbf6"
+                    fgColor="#151713"
+                    level="L"
+                    role="img"
+                    aria-label="Receipt link QR code"
+                    title="Receipt link"
+                  />
+                ) : null}
+                <span className="mono text-[14px] font-bold tracking-[0.1em] text-red">{slipRef}</span>
               </div>
             </div>
           </aside>

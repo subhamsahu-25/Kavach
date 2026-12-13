@@ -3,8 +3,7 @@
 import { useEffect, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { EvidencePack } from "@/lib/evidence";
-import { formatClock, sessionRef } from "@/lib/format";
-import { Barcode } from "./Barcode";
+import { formatClock } from "@/lib/format";
 import { CloseIcon, DownloadIcon } from "./icons";
 
 interface EvidenceDialogProps {
@@ -82,19 +81,7 @@ export function EvidenceDialog({
 
   const preview = pack.transcript.slice(0, 5);
   const remaining = pack.transcript.length - preview.length;
-  const ref = sessionRef(pack.startedAt);
   const hindi = pack.language === "hi";
-  const riskLabel = hindi
-    ? pack.risk.level === "high"
-      ? "उच्च जोखिम"
-      : pack.risk.level === "suspicious"
-        ? "संदिग्ध"
-        : "अभी कोई आरोप नहीं"
-    : pack.risk.level === "high"
-      ? "High risk"
-      : pack.risk.level === "suspicious"
-        ? "Suspicious"
-        : "No charge yet";
   const stampLabel = hindi
     ? pack.risk.level === "high"
       ? "अस्वीकृत"
@@ -152,14 +139,11 @@ export function EvidenceDialog({
               <h2 id="evidence-title" className="display text-[38px] leading-none sm:text-[44px]">
                 Incident receipt
               </h2>
-              <p className="mt-2 text-[13px] text-carbon">
-                {hindi ? "केवल टेक्स्ट। ऑडियो कभी सेव नहीं हुआ।" : "Text only. Audio was never stored."}
-              </p>
             </div>
-            <span className={`${stampTone} mt-1 text-lg print:mt-0`}>{stampLabel}</span>
+            <span className={`${stampTone} mt-1 text-lg print:mt-0 sm:relative sm:-left-[100px]`}>{stampLabel}</span>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-y-2 border-ink py-3">
+          <div className="mt-6 border-y-2 border-ink py-3">
             <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
               <div>
                 <dt className="mono-label text-carbon">{hindi ? "अवधि" : "Duration"}</dt>
@@ -174,51 +158,24 @@ export function EvidenceDialog({
                 <dd className="mono mt-1 text-sm">{pack.tactics.length}</dd>
               </div>
               <div>
-                <dt className="mono-label text-carbon">{hindi ? "स्रोत" : "Source"}</dt>
-                <dd className="mt-1 text-sm">{pack.source === "live" ? (hindi ? "लाइव कॉल" : "Live call") : hindi ? "सैंपल कॉल" : "Sample call"}</dd>
+                <dt className="mono-label text-carbon">{hindi ? "तारीख" : "Date"}</dt>
+                <dd className="mono mt-1 text-sm">{pack.generatedAt.slice(0, 10)}</dd>
               </div>
             </dl>
-            <Barcode value={ref} className="shrink-0" />
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-carbon">
-            <span className="mono">{riskLabel}</span>
-            <span>{hindi ? "कानूनी फाइलिंग नहीं" : "Not a legal filing"}</span>
-            <span>{pack.generatedAt.slice(0, 10)}</span>
-          </div>
-
-          {pack.transcriptHash ? (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-dotted border-line-strong py-4">
-              <div className="min-w-0 flex-1">
-                <span className="mono-label text-carbon">{hindi ? "ट्रांसक्रिप्ट SHA-256" : "Transcript SHA-256"}</span>
-                <p className="mono mt-1 break-all text-[11px] leading-5">{pack.transcriptHash}</p>
-                <p className="mt-1 text-[11px] leading-5 text-carbon">
-                  {slipLink
-                    ? hindi
-                      ? "QR स्कैन करने पर यही रसीद खुलेगी। वहाँ से व्हाट्सऐप, ईमेल या पीडीएफ से आगे भेजें।"
-                      : "Scan the QR to open this receipt, then pass it on by WhatsApp, email or PDF."
-                    : hindi
-                      ? "रसीद में ज़रा सा बदलाव होने पर हैश बदल जाएगा।"
-                      : "Any change to this receipt changes the hash."}
-                </p>
-              </div>
-              {slipLink ? (
-                <QRCodeSVG
-                  value={slipLink}
-                  size={128}
-                  bgColor="#ffffff"
-                  fgColor="#151713"
-                  level="L"
-                  className="shrink-0"
-                  role="img"
-                  aria-label="Receipt link QR code"
-                  title="Receipt link"
-                />
-              ) : (
-                <span className="mono text-[10px] uppercase tracking-[0.08em] text-carbon">
-                  {hindi ? "लिंक तैयार हो रहा है" : "Preparing the link"}
-                </span>
-              )}
+          {slipLink ? (
+            <div className="mt-6 flex justify-center border-y border-dotted border-line-strong py-4">
+              <QRCodeSVG
+                value={slipLink}
+                size={200}
+                bgColor="#ffffff"
+                fgColor="#151713"
+                level="L"
+                role="img"
+                aria-label="Receipt link QR code"
+                title="Receipt link"
+              />
             </div>
           ) : null}
 
@@ -303,12 +260,6 @@ export function EvidenceDialog({
               ))}
             </div>
           </div>
-
-          <p className="mt-6 border-t border-ink pt-3 text-[11px] leading-5 text-carbon">
-            {hindi
-              ? "सिर्फ टेक्स्ट। कवच ऑडियो सेव नहीं करता। यह शिकायत ड्राफ्ट है, कानूनी फाइलिंग नहीं। cybercrime.gov.in पर दर्ज करें या 1930 पर कॉल करें।"
-              : "Text only. Kavach never stores the call audio. The complaint is a draft, not a legal filing. File it at cybercrime.gov.in or call 1930."}
-          </p>
         </div>
 
         <div className="border-t border-ink bg-sheet px-6 py-4 print-hide sm:px-10">
