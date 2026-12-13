@@ -773,7 +773,7 @@ export function CallConsole({
                       body: "Kavach gives you a safe sentence to say. End the call, hang up, and verify through an official number.",
                     },
                   ].map((item, index) => (
-                    <li key={index} className="border-b border-dotted border-line-strong px-5 py-4">
+                    <li key={index} className="border-b border-dotted border-line-strong px-5 py-4 last:border-b-0">
                       <div className="flex gap-4">
                         <span className="mono w-8 shrink-0 text-[26px] leading-none text-carbon/30">
                           {String(index + 1).padStart(2, "0")}
