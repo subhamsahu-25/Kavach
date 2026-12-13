@@ -172,19 +172,19 @@ export function ActionBar({
   const waLines =
     language === "hi"
       ? [
-          "कवच अलर्ट: परिवार के फ़ोन पर एक कॉल खतरनाक लगी।",
-          `कॉलर: ${callerNumber || "दर्ज नहीं"}`,
-          `जोखिम: ${score}/100 (${level})`,
+          "*कवच अलर्ट:* परिवार के फ़ोन पर एक कॉल खतरनाक लगी।",
+          `*कॉलर:* ${callerNumber || "दर्ज नहीं"}`,
+          `*जोखिम:* ${score}/100 (${level})`,
           summary,
-          advice ? `अगला कदम: ${advice}` : "",
+          advice ? `*अगला कदम:* ${advice}` : "",
           "अभी किसी दूसरे नंबर से उन्हें कॉल करें। पैसे चले गए हों तो 1930 पर शिकायत करें।",
         ]
       : [
-          "Kavach alert: a call on your family member's phone looked like a scam.",
-          `Caller: ${callerNumber || "not recorded"}`,
-          `Risk: ${score}/100 (${level})`,
+          "*Kavach alert:* a call on your family member's phone looked like a scam.",
+          `*Caller:* ${callerNumber || "not recorded"}`,
+          `*Risk:* ${score}/100 (${level})`,
           summary,
-          advice ? `Next step: ${advice}` : "",
+          advice ? `*Next step:* ${advice}` : "",
           "Please call them now on another number. If money has moved, report to 1930.",
         ];
   const whatsappHref = `https://wa.me/${waTarget}?text=${encodeURIComponent(waLines.filter(Boolean).join("\n"))}`;

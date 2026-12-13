@@ -52,13 +52,18 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
 
   const ref = sessionRef(pack.startedAt);
   const hindi = pack.language === "hi";
-  const charges = pack.tactics.length === 1 ? "1 charge" : `${pack.tactics.length} charges`;
+  const charges = String(pack.tactics.length);
   const summary = href
-    ? `Kavach incident ${ref} · risk ${pack.risk.score}/100 (${pack.risk.level}) · ${charges}\n${href}`
+    ? [
+        `*Kavach incident:* ${ref}`,
+        `*Risk:* ${pack.risk.score}/100 (${pack.risk.level})`,
+        `*Charges:* ${charges}`,
+        `*Link:* ${href}`,
+      ].join("\n")
     : "";
   const whatsappHref = summary ? `https://wa.me/?text=${encodeURIComponent(summary)}` : "";
   const mailHref = summary
-    ? `mailto:?subject=${encodeURIComponent(`Kavach incident ${ref}`)}&body=${encodeURIComponent(summary)}`
+    ? `mailto:?subject=${encodeURIComponent(`Kavach incident ${ref}`)}&body=${encodeURIComponent(summary.replace(/\*/g, ""))}`
     : "";
 
   const stampTone =
