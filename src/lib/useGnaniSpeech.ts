@@ -16,6 +16,7 @@ const CHUNK_SECONDS = 3;
 const MIN_CHUNK_SECONDS = 2;
 const SILENCE_RMS = 0.012;
 const SILENCE_SECONDS = 0.6;
+const SILENCE_COMMIT_SECONDS = 0.8;
 const MAX_FAILURES = 3;
 const STREAM_RATES = new Set([8000, 16000, 44100, 48000]);
 
@@ -43,6 +44,7 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
   const runIdRef = useRef(0);
   const socketRef = useRef<WebSocket | null>(null);
   const streamingRef = useRef(false);
+  const speechSeenRef = useRef(false);
 
   const pumpRef = useRef<() => void>(() => {});
 
@@ -55,6 +57,7 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
     silenceSamplesRef.current = 0;
     uploadingRef.current = false;
     streamingRef.current = false;
+    speechSeenRef.current = false;
 
     const socket = socketRef.current;
     socketRef.current = null;
@@ -283,6 +286,8 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
     activeRef.current = true;
     failuresRef.current = 0;
     previousRef.current = "";
+    speechSeenRef.current = false;
+    silenceSamplesRef.current = 0;
 
     let stream: MediaStream;
     try {
@@ -341,6 +346,23 @@ export function useGnaniSpeech(options: UseGnaniSpeechOptions) {
       optionsRef.current.onLevel?.(rms);
       if (streamingRef.current) {
         sendPcm(samples);
+        if (rms < SILENCE_RMS) {
+          silenceSamplesRef.current += samples.length;
+          const socket = socketRef.current;
+          if (
+            speechSeenRef.current &&
+            socket &&
+            socket.readyState === WebSocket.OPEN &&
+            silenceSamplesRef.current >= sampleRateRef.current * SILENCE_COMMIT_SECONDS
+          ) {
+            socket.send(JSON.stringify({ type: "commit" }));
+            speechSeenRef.current = false;
+            silenceSamplesRef.current = 0;
+          }
+        } else {
+          speechSeenRef.current = true;
+          silenceSamplesRef.current = 0;
+        }
       } else {
         pendingRef.current.push(samples);
         pendingSamplesRef.current += samples.length;

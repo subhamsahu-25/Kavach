@@ -9,6 +9,7 @@ import { formatClock, sessionRef } from "@/lib/format";
 export function CaseView({ pack }: { pack: EvidencePack }) {
   const [href, setHref] = useState("");
   const [copied, setCopied] = useState(false);
+  const [shareNote, setShareNote] = useState(false);
   const qrRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -22,8 +23,9 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
     if (png) {
       try {
         const file = new File([await (await fetch(png)).blob()], `kavach-${ref}.png`, { type: "image/png" });
-        if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: `Kavach incident ${ref}`, text: summary });
+        const data: ShareData = { files: [file], title: `Kavach incident ${ref}`, text: summary };
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share(data);
           return;
         }
       } catch (error) {
@@ -33,6 +35,7 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
       link.href = png;
       link.download = `kavach-${ref}.png`;
       link.click();
+      setShareNote(true);
     }
     window.open(channel === "whatsapp" ? whatsappHref : mailHref, "_blank", "noopener");
   };
@@ -208,6 +211,13 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
                 {hindi ? "पीडीएफ सेव करें" : "Save as PDF"}
               </button>
             </div>
+            {shareNote ? (
+              <p className="mono mt-3 text-[12px] leading-5 text-carbon print-hide">
+                {hindi
+                  ? "QR इमेज डाउनलोड में सेव हो गई है। जो मैसेज खुला है, उसमें उसे अटैच करें — व्हाट्सऐप और ईमेल लिंक खुद के साथ इमेज नहीं भेज सकते।"
+                  : "QR image saved to your downloads. Attach it to the message that just opened — a WhatsApp or email link cannot carry an image by itself."}
+              </p>
+            ) : null}
           </div>
         </article>
       </main>
