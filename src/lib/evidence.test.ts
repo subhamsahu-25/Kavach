@@ -61,4 +61,21 @@ describe("buildEvidence", () => {
   it("marks replay evidence as a synthetic demo", () => {
     expect(complaintText(pack)).toContain("SYNTHETIC DEMO CALL");
   });
+
+  it("carries the transcript hash into the pack and the complaint", () => {
+    const hashed = buildEvidence({
+      startedAt: Date.parse("2026-12-12T10:00:00Z"),
+      endedAt: Date.parse("2026-12-12T10:01:20Z"),
+      language: "en",
+      source: "live",
+      callerNumber: "",
+      lines,
+      score: risk.score,
+      level: risk.level,
+      transcriptHash: "abc123",
+    });
+    expect(hashed.transcriptHash).toBe("abc123");
+    expect(complaintText(hashed)).toContain("Transcript SHA-256: abc123");
+    expect(JSON.parse(JSON.stringify(hashed)).transcriptHash).toBe("abc123");
+  });
 });

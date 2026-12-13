@@ -18,6 +18,7 @@ export interface EvidenceInput {
   lines: TranscriptLine[];
   score: number;
   level: RiskLevel;
+  transcriptHash?: string;
 }
 
 export interface EvidencePack {
@@ -33,6 +34,7 @@ export interface EvidencePack {
   durationSeconds: number;
   risk: { score: number; level: RiskLevel };
   tactics: { id: string; label: string; count: number }[];
+  transcriptHash?: string;
   transcript: { id: string; at: string; text: string; flags: string[] }[];
 }
 
@@ -68,6 +70,7 @@ export function buildEvidence(input: EvidenceInput): EvidencePack {
     durationSeconds: Math.max(0, Math.round((input.endedAt - input.startedAt) / 1000)),
     risk: { score: input.score, level: input.level },
     tactics: [...counts.entries()].map(([id, value]) => ({ id, ...value })),
+    ...(input.transcriptHash ? { transcriptHash: input.transcriptHash } : {}),
     transcript: input.lines.map((line) => ({
       id: line.id,
       at: clock(line.at),
@@ -99,6 +102,7 @@ export function complaintText(pack: EvidencePack): string {
     `Call duration: ${clock(pack.durationSeconds)}`,
     `Risk score: ${pack.risk.score}/100 (${pack.risk.level})`,
     `Detected tactics: ${flags || "None"}`,
+    ...(pack.transcriptHash ? [`Transcript SHA-256: ${pack.transcriptHash}`] : []),
     "",
     "WHAT HAPPENED",
     `A call was analyzed by Kavach. The analysis flagged these patterns: ${flags || "none"}. This is an automated signal, not a finding that a crime occurred.`,

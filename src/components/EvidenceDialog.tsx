@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { EvidencePack } from "@/lib/evidence";
 import { formatClock, sessionRef } from "@/lib/format";
 import { Barcode } from "./Barcode";
@@ -11,6 +12,7 @@ interface EvidenceDialogProps {
   pack: EvidencePack | null;
   copied: boolean;
   callerNumber: string;
+  slipLink: string;
   onCallerNumber: (value: string) => void;
   onClose: () => void;
   onCopy: () => void;
@@ -23,6 +25,7 @@ export function EvidenceDialog({
   pack,
   copied,
   callerNumber,
+  slipLink,
   onCallerNumber,
   onClose,
   onCopy,
@@ -183,6 +186,41 @@ export function EvidenceDialog({
             <span>{hindi ? "कानूनी फाइलिंग नहीं" : "Not a legal filing"}</span>
             <span>{pack.generatedAt.slice(0, 10)}</span>
           </div>
+
+          {pack.transcriptHash ? (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-dotted border-line-strong py-4">
+              <div className="min-w-0 flex-1">
+                <span className="mono-label text-carbon">{hindi ? "ट्रांसक्रिप्ट SHA-256" : "Transcript SHA-256"}</span>
+                <p className="mono mt-1 break-all text-[11px] leading-5">{pack.transcriptHash}</p>
+                <p className="mt-1 text-[11px] leading-5 text-carbon">
+                  {slipLink
+                    ? hindi
+                      ? "QR स्कैन करने पर यही रसीद खुलेगी। वहाँ से व्हाट्सऐप, ईमेल या पीडीएफ से आगे भेजें।"
+                      : "Scan the QR to open this receipt, then pass it on by WhatsApp, email or PDF."
+                    : hindi
+                      ? "रसीद में ज़रा सा बदलाव होने पर हैश बदल जाएगा।"
+                      : "Any change to this receipt changes the hash."}
+                </p>
+              </div>
+              {slipLink ? (
+                <QRCodeSVG
+                  value={slipLink}
+                  size={128}
+                  bgColor="#ffffff"
+                  fgColor="#151713"
+                  level="L"
+                  className="shrink-0"
+                  role="img"
+                  aria-label="Receipt link QR code"
+                  title="Receipt link"
+                />
+              ) : (
+                <span className="mono text-[10px] uppercase tracking-[0.08em] text-carbon">
+                  {hindi ? "लिंक तैयार हो रहा है" : "Preparing the link"}
+                </span>
+              )}
+            </div>
+          ) : null}
 
           <div className="mt-6">
             <label htmlFor="caller-number" className="mono-label text-carbon">

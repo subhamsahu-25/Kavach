@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildCoach, Lang } from "@/lib/coach";
 import { DEMO_CALLER_NUMBER, DEMO_DELAY_MS, DEMO_LINES } from "@/lib/demo";
 import { downloadFile } from "@/lib/download";
+import { transcriptHash } from "@/lib/dossier";
 import { buildEvidence, complaintText, TranscriptLine } from "@/lib/evidence";
 import { formatClock, sessionRef } from "@/lib/format";
 import { finalRiskScore, riskLevel, scoreRisk } from "@/lib/risk";
@@ -55,6 +56,8 @@ export function CallConsole({
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [callerNumber, setCallerNumber] = useState("");
   const [copied, setCopied] = useState(false);
+  const [packHash, setPackHash] = useState("");
+  const [slipLink, setSlipLink] = useState("");
   const [demoDone, setDemoDone] = useState(false);
   const [sessions, setSessions] = useState<StoredSession[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -471,6 +474,20 @@ export function CallConsole({
 
   const duration = Math.max(0, Math.floor(((endedAt || now) - startedAt) / 1000));
 
+  useEffect(() => {
+    let stale = false;
+    if (lines.length === 0) {
+      setPackHash("");
+      return;
+    }
+    transcriptHash(lines).then((hash) => {
+      if (!stale) setPackHash(hash);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [lines]);
+
   const pack = useMemo(() => {
     if (lines.length === 0) return null;
     const end = endedAt || Date.now();
@@ -483,10 +500,34 @@ export function CallConsole({
       lines,
       score: finalRisk.score,
       level: finalRisk.level,
+      transcriptHash: packHash || undefined,
     });
-  }, [lines, endedAt, language, source, callerNumber, finalRisk.score, finalRisk.level, startedAt, evidenceOpen]);
+  }, [lines, endedAt, language, source, callerNumber, finalRisk.score, finalRisk.level, startedAt, evidenceOpen, packHash]);
 
   const complaint = useMemo(() => (pack ? complaintText(pack) : ""), [pack]);
+
+  useEffect(() => {
+    setSlipLink("");
+    if (!pack) return;
+    if (!evidenceOpen && phase !== "ended") return;
+    let stale = false;
+    const timer = setTimeout(() => {
+      fetch("/api/slips", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pack),
+      })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data: { id?: string } | null) => {
+          if (!stale && data?.id) setSlipLink(`${window.location.origin}/case/${data.id}`);
+        })
+        .catch(() => {});
+    }, 700);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [pack, evidenceOpen, phase]);
 
   useEffect(() => {
     if (phase !== "active" || source !== "replay" || risk.level !== "high" || !shownCoach || muted) return;
@@ -905,6 +946,7 @@ export function CallConsole({
         pack={pack}
         copied={copied}
         callerNumber={callerNumber}
+        slipLink={slipLink}
         onCallerNumber={setCallerNumber}
         onClose={closeEvidence}
         onCopy={copyComplaint}
