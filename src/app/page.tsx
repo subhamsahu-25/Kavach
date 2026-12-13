@@ -13,7 +13,7 @@ import { TACTIC_RULES, detectTactics } from "@/lib/tactics";
 const DEMO_REF = sessionRef("2026-03-12T09:41:00.000Z");
 const DEMO_MATCHES = DEMO_LINES.en.flatMap((line) => detectTactics(line));
 const DEMO_RISK = scoreRisk(DEMO_MATCHES);
-const DEMO_STATE: Record<RiskLevel, string> = { safe: "Monitoring over", suspicious: "On hold", high: "Declined" };
+const DEMO_STATE: Record<RiskLevel, string> = { safe: "Safe", suspicious: "On hold", high: "Declined" };
 const DEMO_TEXT: Record<RiskLevel, string> = { safe: "text-safe", suspicious: "text-amber", high: "text-red" };
 const DEMO_FILL: Record<RiskLevel, string> = { safe: "bg-safe", suspicious: "bg-amber", high: "bg-red" };
 const DEMO_BAND: Record<RiskLevel, string> = { safe: "bg-navy", suspicious: "bg-amber", high: "bg-red" };
@@ -185,7 +185,7 @@ export default function HomePage() {
             </div>
 
             <p className="mono mt-6 border-t border-ink pt-4 text-center text-[22px] font-bold uppercase tracking-[0.08em] text-red sm:text-[26px]">
-              A high risk total starts at 40.
+              A high risk total starts at 50.
             </p>
           </div>
         </section>

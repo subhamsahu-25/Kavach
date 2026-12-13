@@ -31,7 +31,7 @@ describe("scoreRisk", () => {
   it("treats a lone OTP request as high risk", () => {
     const result = scoreText("Share the OTP now.");
     expect(result.level).toBe("high");
-    expect(result.score).toBeGreaterThanOrEqual(40);
+    expect(result.score).toBeGreaterThanOrEqual(50);
   });
 
   it("treats a lone remote-access request as high risk", () => {
@@ -68,6 +68,16 @@ describe("scoreRisk", () => {
   });
 });
 
+describe("riskLevel", () => {
+  it("switches bands at 25 and 50", () => {
+    expect(riskLevel(24)).toBe("safe");
+    expect(riskLevel(25)).toBe("suspicious");
+    expect(riskLevel(49)).toBe("suspicious");
+    expect(riskLevel(50)).toBe("high");
+    expect(riskLevel(100)).toBe("high");
+  });
+});
+
 describe("finalRiskScore", () => {
   it("keeps an obvious scam at 100 when Gemini agrees", () => {
     expect(finalRiskScore(100, "high")).toBe(100);
@@ -75,7 +85,7 @@ describe("finalRiskScore", () => {
 
   it("raises a call the rules missed but Gemini flags high", () => {
     const score = finalRiskScore(0, "high");
-    expect(score).toBeGreaterThanOrEqual(40);
+    expect(score).toBeGreaterThanOrEqual(50);
     expect(riskLevel(score)).toBe("high");
   });
 

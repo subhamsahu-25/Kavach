@@ -26,7 +26,7 @@ const HIGH_FLOOR: TacticId[] = ["otp", "remote_access"];
 const SUSPICIOUS_FLOOR: TacticId[] = ["threat", "payment"];
 
 export function riskLevel(score: number): RiskLevel {
-  if (score >= 40) return "high";
+  if (score >= 50) return "high";
   if (score >= 25) return "suspicious";
   return "safe";
 }
@@ -51,7 +51,7 @@ export function scoreRisk(matches: TacticMatch[]): RiskResult {
   }, 0);
 
   const floor = HIGH_FLOOR.some((id) => present.has(id))
-    ? 40
+    ? 50
     : SUSPICIOUS_FLOOR.some((id) => present.has(id))
       ? 25
       : 0;

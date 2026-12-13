@@ -72,12 +72,12 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
       ? "अस्वीकृत"
       : pack.risk.level === "suspicious"
         ? "होल्ड पर"
-        : "निगरानी"
+        : "सुरक्षित"
     : pack.risk.level === "high"
       ? "Declined"
       : pack.risk.level === "suspicious"
         ? "On hold"
-        : "Monitoring over";
+        : "Safe";
   const riskValue =
     pack.risk.level === "high" ? "text-red" : pack.risk.level === "suspicious" ? "text-amber" : "text-safe";
 
@@ -104,11 +104,9 @@ export function CaseView({ pack }: { pack: EvidencePack }) {
           </div>
 
           <div className="px-6 py-6 sm:px-10 sm:py-8">
-            <div className="flex flex-wrap items-start justify-between gap-6">
-              <div>
-                <h1 className="display text-[38px] leading-none sm:text-[44px]">Incident receipt</h1>
-              </div>
-              <span className={`${stampTone} mt-1 text-lg print:mt-0 sm:relative sm:-left-[100px]`}>{stampLabel}</span>
+            <div className="flex justify-center">
+              <h1 className="sr-only">Incident receipt</h1>
+              <span className={`${stampTone} text-[21px]`}>{stampLabel}</span>
             </div>
 
             <div className="mt-6 border-y-2 border-ink py-3">

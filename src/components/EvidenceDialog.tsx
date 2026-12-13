@@ -87,12 +87,12 @@ export function EvidenceDialog({
       ? "अस्वीकृत"
       : pack.risk.level === "suspicious"
         ? "होल्ड पर"
-        : "निगरानी"
+        : "सुरक्षित"
     : pack.risk.level === "high"
       ? "Declined"
       : pack.risk.level === "suspicious"
         ? "On hold"
-        : "Monitoring over";
+        : "Safe";
   const stampTone =
     pack.risk.level === "high"
       ? "stamp stamp-land"
@@ -134,13 +134,11 @@ export function EvidenceDialog({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 print:overflow-visible sm:px-10 sm:py-8">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
-              <h2 id="evidence-title" className="display text-[38px] leading-none sm:text-[44px]">
-                Incident receipt
-              </h2>
-            </div>
-            <span className={`${stampTone} mt-1 text-lg print:mt-0 sm:relative sm:-left-[100px]`}>{stampLabel}</span>
+          <div className="flex justify-center">
+            <h2 id="evidence-title" className="sr-only">
+              Incident receipt
+            </h2>
+            <span className={`${stampTone} text-[21px]`}>{stampLabel}</span>
           </div>
 
           <div className="mt-6 border-y-2 border-ink py-3">

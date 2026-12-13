@@ -59,8 +59,7 @@ export function HeroRiskTotal({ score, state, stateClass, fillClass }: HeroRiskT
       </div>
       <div className="mono mt-1.5 flex justify-between text-[11px] text-carbon">
         <span>0</span>
-        <span>25</span>
-        <span>40</span>
+        <span>50</span>
         <span>100</span>
       </div>
     </div>
