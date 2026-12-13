@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
@@ -7,6 +8,10 @@ import { authConfigured, getSessionUser, REFRESH_COOKIE } from "@/lib/auth";
 import { mailConfigured } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/auth" },
+};
 
 export default async function AuthPage({
   searchParams,

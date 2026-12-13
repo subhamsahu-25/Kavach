@@ -1,3 +1,8 @@
+export function siteBase(): string {
+  const configured = process.env.APP_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim();
+  return (configured || "https://kavach-gc19.onrender.com").replace(/\/+$/, "");
+}
+
 export function publicOrigin(request: Request): string {
   const configured = process.env.APP_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");

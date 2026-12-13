@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Barcode } from "@/components/Barcode";
 import CurvedLoop from "@/components/CurvedLoop";
@@ -9,6 +10,10 @@ import { DEMO_LINES } from "@/lib/demo";
 import { sessionRef } from "@/lib/format";
 import { RiskLevel, scoreRisk } from "@/lib/risk";
 import { TACTIC_RULES, detectTactics } from "@/lib/tactics";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const DEMO_REF = sessionRef("2026-03-12T09:41:00.000Z");
 const DEMO_MATCHES = DEMO_LINES.en.flatMap((line) => detectTactics(line));
