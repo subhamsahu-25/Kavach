@@ -1,4 +1,4 @@
-import { getSessionUser } from "@/lib/auth";
+import { resolveSessionUser } from "@/lib/auth";
 import { saveSlip, validPack } from "@/lib/slips";
 
 export const runtime = "nodejs";
@@ -11,7 +11,7 @@ function json(body: unknown, status: number) {
 }
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
+  const user = await resolveSessionUser();
   if (!user) return json({ error: "unauthorized" }, 401);
 
   const length = Number(request.headers.get("content-length") ?? "0");

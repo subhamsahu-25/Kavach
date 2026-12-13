@@ -80,6 +80,7 @@ export function CallConsole({
   const endCallRef = useRef<() => void>(() => {});
   const coachAudioRef = useRef<HTMLAudioElement | null>(null);
   const coachUrlRef = useRef<string | null>(null);
+  const slipBodyRef = useRef("");
   const micLevelRef = useRef(0);
 
   const makeLine = useCallback((text: string): TranscriptLine | null => {
@@ -260,6 +261,7 @@ export function CallConsole({
       coachRequestRef.current += 1;
       setLiveLine(null);
       setCoachApiFailed("");
+      slipBodyRef.current = "";
       setReview(null);
       setReviewState("idle");
     },
@@ -343,6 +345,7 @@ export function CallConsole({
     reviewRunRef.current += 1;
     coachRequestRef.current += 1;
     setLiveLine(null);
+    slipBodyRef.current = "";
     setReview(null);
     setReviewState("idle");
     startedAtRef.current = 0;
@@ -515,16 +518,31 @@ export function CallConsole({
   const complaint = useMemo(() => (pack ? complaintText(pack) : ""), [pack]);
 
   useEffect(() => {
+    if (!pack || phase !== "ended") {
+      setSlipLink("");
+      setSlipFailed(false);
+      return;
+    }
+    const body = JSON.stringify({ pack });
+    if (body === slipBodyRef.current) return;
     setSlipLink("");
     setSlipFailed(false);
-    if (!pack || phase !== "ended") return;
     let stale = false;
-    const timer = setTimeout(() => {
+    const post = () =>
       fetch("/api/slips", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pack }),
-      })
+        body,
+      });
+    const timer = setTimeout(() => {
+      post()
+        .then(async (response) => {
+          if (response.status === 401) {
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            return post();
+          }
+          return response;
+        })
         .then((response) => {
           if (!response.ok) {
             if (!stale) setSlipFailed(true);
@@ -533,7 +551,10 @@ export function CallConsole({
           return response.json() as Promise<{ id?: string }>;
         })
         .then((data) => {
-          if (!stale && data?.id) setSlipLink(`${window.location.origin}/case/${data.id}`);
+          if (!stale && data?.id) {
+            slipBodyRef.current = body;
+            setSlipLink(`${window.location.origin}/case/${data.id}`);
+          }
         })
         .catch(() => {
           if (!stale) setSlipFailed(true);
